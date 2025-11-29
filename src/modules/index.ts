@@ -2,8 +2,9 @@ import { OpenAPIHono, createRoute, z } from '@hono/zod-openapi'
 import { swaggerUI } from '@hono/swagger-ui'
 import { userRoutes } from './user/user.routes.js'
 import { ResponseSchema, successResponse } from '../lib/response.js'
+import type { AuthVariables } from '../lib/auth.js'
 
-const routerApp = new OpenAPIHono()
+const routerApp = new OpenAPIHono<{ Variables: AuthVariables }>()
 
 routerApp.openAPIRegistry.registerComponent('securitySchemes', 'Bearer', {
   type: 'http',

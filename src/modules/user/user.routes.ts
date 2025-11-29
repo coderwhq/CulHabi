@@ -1,18 +1,11 @@
 import { OpenAPIHono, createRoute, z } from '@hono/zod-openapi'
-import { sign, jwt } from 'hono/jwt'
+import { sign } from 'hono/jwt'
 import { userService } from './user.service.js'
 import { CreateUserSchema, UpdateUserSchema, UserSchema, LoginUserSchema } from './user.dto.js'
 import { ResponseSchema, successResponse, errorResponse } from '../../lib/response.js'
+import { auth, type AuthVariables } from '../../lib/auth.js'
 
-type Variables = {
-  jwtPayload: {
-    sub: string
-    role: string
-    exp: number
-  }
-}
-
-export const userRoutes = new OpenAPIHono<{ Variables: Variables }>()
+export const userRoutes = new OpenAPIHono<{ Variables: AuthVariables }>()
 
 userRoutes.openapi(
   createRoute({
@@ -154,14 +147,7 @@ userRoutes.openapi(
   }
 )
 
-userRoutes.use('/me', (c, next) => {
-  const jwtMiddleware = jwt({
-    secret: process.env.JWT_SECRET ?? 'fallback_secret'
-  })
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any, @typescript-eslint/no-unsafe-argument
-  return jwtMiddleware(c as any, next)
-})
-
+userRoutes.use('/me', auth)
 userRoutes.openapi(
   createRoute({
     method: 'get',
@@ -260,6 +246,3 @@ userRoutes.openapi(
     return c.json(successResponse(user, 'User updated successfully'))
   }
 )
-
-
-

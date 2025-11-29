@@ -1,7 +1,8 @@
 import { OpenAPIHono, createRoute, z } from '@hono/zod-openapi'
 import { sign, jwt } from 'hono/jwt'
 import { userService } from './user.service.js'
-import { CreateUserSchema, UpdateUserSchema, UserSchema, LoginUserSchema, LoginResponseSchema } from './user.dto.js'
+import { CreateUserSchema, UpdateUserSchema, UserSchema, LoginUserSchema } from './user.dto.js'
+import { ResponseSchema, successResponse, errorResponse } from '../../lib/response.js'
 
 type Variables = {
   jwtPayload: {
@@ -32,12 +33,20 @@ userRoutes.openapi(
         description: 'Login successful',
         content: {
           'application/json': {
-            schema: LoginResponseSchema
+            schema: ResponseSchema(z.object({
+              token: z.string(),
+              user: UserSchema
+            }))
           }
         }
       },
       401: {
-        description: 'Unauthorized'
+        description: 'Unauthorized',
+        content: {
+          'application/json': {
+            schema: ResponseSchema(z.object({}))
+          }
+        }
       }
     }
   }),
@@ -53,13 +62,13 @@ userRoutes.openapi(
       const secret = process.env.JWT_SECRET ?? 'fallback_secret'
       const token = await sign(payload, secret)
       
-      return c.json({
+      return c.json(successResponse({
         token,
         user,
-      })
+      }, 'Login successful'))
     } catch (error) {
-      const message = error instanceof Error ? error.message : 'Unknown error'
-      return c.json({ error: message }, 401)
+      const message = error instanceof Error ? error.message : 'Invalid credentials'
+      return c.json(errorResponse(message), 401)
     }
   }
 )
@@ -83,12 +92,17 @@ userRoutes.openapi(
         description: 'User created',
         content: {
           'application/json': {
-            schema: UserSchema
+            schema: ResponseSchema(UserSchema)
           }
         }
       },
       400: {
-        description: 'Bad request'
+        description: 'Bad request',
+        content: {
+          'application/json': {
+            schema: ResponseSchema(z.object({}))
+          }
+        }
       }
     }
   }),
@@ -96,10 +110,10 @@ userRoutes.openapi(
     const data = c.req.valid('json')
     try {
       const user = await userService.create(data)
-      return c.json(user, 201)
+      return c.json(successResponse(user, 'User created successfully'), 201)
     } catch (error) {
-      const message = error instanceof Error ? error.message : 'Unknown error'
-      return c.json({ error: message }, 400)
+      const message = error instanceof Error ? error.message : 'Bad request'
+      return c.json(errorResponse(message), 400)
     }
   }
 )
@@ -119,12 +133,12 @@ userRoutes.openapi(
         description: 'User found',
         content: {
           'application/json': {
-            schema: UserSchema
+            schema: ResponseSchema(UserSchema)
           }
         }
       },
       404: {
-        description: 'User not found'
+        description: 'User not found',
       }
     }
   }),
@@ -133,10 +147,10 @@ userRoutes.openapi(
     const user = await userService.findById(id)
     
     if (!user) {
-      return c.json({ error: 'User not found' }, 404)
+      return c.json(errorResponse('User not found'), 404)
     }
     
-    return c.json(user)
+    return c.json(successResponse(user))
   }
 )
 
@@ -163,12 +177,25 @@ userRoutes.openapi(
         description: 'Current user profile',
         content: {
           'application/json': {
-            schema: UserSchema
+            schema: ResponseSchema(UserSchema)
           }
         }
       },
       401: {
-        description: 'Unauthorized'
+        description: 'Unauthorized',
+        content: {
+          'application/json': {
+            schema: ResponseSchema(z.object({}))
+          }
+        }
+      },
+      404: {
+        description: 'User not found',
+        content: {
+          'application/json': {
+            schema: ResponseSchema(z.object({}))
+          }
+        }
       }
     }
   }),
@@ -177,10 +204,10 @@ userRoutes.openapi(
     const user = await userService.findById(payload.sub)
     
     if (!user) {
-      return c.json({ error: 'User not found' }, 404)
+      return c.json(errorResponse('User not found'), 404)
     }
     
-    return c.json(user)
+    return c.json(successResponse(user))
   }
 )
 
@@ -206,12 +233,17 @@ userRoutes.openapi(
         description: 'User updated',
         content: {
           'application/json': {
-            schema: UserSchema
+            schema: ResponseSchema(UserSchema)
           }
         }
       },
       404: {
-        description: 'User not found'
+        description: 'User not found',
+        content: {
+          'application/json': {
+            schema: ResponseSchema(z.object({}))
+          }
+        }
       }
     }
   }),
@@ -222,10 +254,10 @@ userRoutes.openapi(
     const user = await userService.update(id, data)
     
     if (!user) {
-      return c.json({ error: 'User not found' }, 404)
+      return c.json(errorResponse('User not found'), 404)
     }
     
-    return c.json(user)
+    return c.json(successResponse(user, 'User updated successfully'))
   }
 )
 

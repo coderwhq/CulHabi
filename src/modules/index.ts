@@ -1,6 +1,7 @@
 import { OpenAPIHono, createRoute, z } from '@hono/zod-openapi'
 import { swaggerUI } from '@hono/swagger-ui'
 import { userRoutes } from './user/user.routes.js'
+import { ResponseSchema, successResponse } from '../lib/response.js'
 
 const routerApp = new OpenAPIHono()
 
@@ -21,16 +22,16 @@ routerApp.openapi(
         description: 'Health check',
         content: {
           'application/json': {
-            schema: z.object({
+            schema: ResponseSchema(z.object({
               status: z.string()
-            })
+            }))
           }
         }
       }
     }
   }),
   (c) => {
-    return c.json({ status: 'ok' })
+    return c.json(successResponse({ status: 'ok' }))
   }
 )
 
@@ -45,11 +46,11 @@ routerApp.doc('/openapi', {
 routerApp.get('/docs', swaggerUI({ url: '/openapi' }))
 
 routerApp.get('/', (c) => {
-  return c.json({
+  return c.json(successResponse({
     message: 'CulHabi API ready',
     docs: '/docs',
     openapi: '/openapi'
-  })
+  }))
 })
 
 export { routerApp }

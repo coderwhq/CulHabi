@@ -17,7 +17,7 @@ childRoutes.openapi(
   createRoute({
     method: 'post',
     path: '/',
-    tags: ['Children'],
+    tags: ['Child'],
     security: [
       {
         Bearer: [],
@@ -69,7 +69,7 @@ childRoutes.openapi(
   createRoute({
     method: 'get',
     path: '/',
-    tags: ['Children'],
+    tags: ['Child'],
     security: [
       {
         Bearer: [],
@@ -97,7 +97,7 @@ childRoutes.openapi(
   createRoute({
     method: 'get',
     path: '/{id}',
-    tags: ['Children'],
+    tags: ['Child'],
     security: [
       {
         Bearer: [],
@@ -145,7 +145,7 @@ childRoutes.openapi(
   createRoute({
     method: 'patch',
     path: '/{id}',
-    tags: ['Children'],
+    tags: ['Child'],
     security: [
       {
         Bearer: [],
@@ -201,7 +201,7 @@ childRoutes.openapi(
   createRoute({
     method: 'post',
     path: '/{id}/parents',
-    tags: ['Children'],
+    tags: ['Child'],
     security: [
       {
         Bearer: [],

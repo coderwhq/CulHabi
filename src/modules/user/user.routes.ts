@@ -11,7 +11,7 @@ userRoutes.openapi(
   createRoute({
     method: 'post',
     path: '/login',
-    tags: ['Users'],
+    tags: ['User'],
     request: {
       body: {
         content: {
@@ -70,7 +70,7 @@ userRoutes.openapi(
   createRoute({
     method: 'post',
     path: '/',
-    tags: ['Users'],
+    tags: ['User'],
     request: {
       body: {
         content: {
@@ -115,7 +115,7 @@ userRoutes.openapi(
   createRoute({
     method: 'get',
     path: '/{id}',
-    tags: ['Users'],
+    tags: ['User'],
     request: {
       params: z.object({
         id: z.string()
@@ -152,7 +152,7 @@ userRoutes.openapi(
   createRoute({
     method: 'get',
     path: '/me',
-    tags: ['Users'],
+    tags: ['User'],
     security: [
       {
         Bearer: []
@@ -201,7 +201,7 @@ userRoutes.openapi(
   createRoute({
     method: 'patch',
     path: '/{id}',
-    tags: ['Users'],
+    tags: ['User'],
     request: {
       params: z.object({
         id: z.string()

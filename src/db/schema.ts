@@ -2,6 +2,21 @@ import { relations, sql } from 'drizzle-orm'
 import { integer, primaryKey, sqliteTable, text } from 'drizzle-orm/sqlite-core'
 import { createId } from '@paralleldrive/cuid2'
 
+export const file = sqliteTable(
+  'file',
+  {
+    id: text('id').primaryKey().$defaultFn(() => createId()),
+    originalName: text('original_name').notNull(),
+    storedName: text('stored_name').notNull().unique(),
+    filePath: text('file_path').notNull().unique(),
+    fileSize: integer('file_size').notNull(),
+    mimeType: text('mime_type'),
+  }
+)
+
+export type File = typeof file.$inferSelect
+export type NewFile = typeof file.$inferInsert
+
 export const users = sqliteTable('users', {
   id: text('id').primaryKey().$defaultFn(() => createId()),
   name: text('name'),

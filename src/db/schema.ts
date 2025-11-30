@@ -36,7 +36,7 @@ export const users = sqliteTable('users', {
 export type User = typeof users.$inferSelect
 export type NewUser = typeof users.$inferInsert
 
-export const children = sqliteTable('children', {
+export const child = sqliteTable('child', {
   id: text('id').primaryKey().$defaultFn(() => createId()),
   name: text('name').notNull(),
   birthDate: integer('birth_date', { mode: 'timestamp' }),
@@ -53,16 +53,16 @@ export const children = sqliteTable('children', {
     .$onUpdate(() => new Date()),
 })
 
-export type Child = typeof children.$inferSelect
-export type NewChild = typeof children.$inferInsert
+export type Child = typeof child.$inferSelect
+export type NewChild = typeof child.$inferInsert
 
-export const parentChildren = sqliteTable('parent_children', {
+export const parentChild = sqliteTable('parent_child', {
   parentId: text('parent_id')
     .notNull()
     .references(() => users.id, { onDelete: 'cascade' }),
   childId: text('child_id')
     .notNull()
-    .references(() => children.id, { onDelete: 'cascade' }),
+    .references(() => child.id, { onDelete: 'cascade' }),
   relationshipType: text('relationship_type', { enum: ['MOTHER', 'FATHER'] }),
   createdAt: integer('created_at', { mode: 'timestamp' })
     .notNull()
@@ -71,28 +71,28 @@ export const parentChildren = sqliteTable('parent_children', {
   primaryKey({ columns: [table.parentId, table.childId] }),
 ])
 
-export type ParentChild = typeof parentChildren.$inferSelect
-export type NewParentChild = typeof parentChildren.$inferInsert
+export type ParentChild = typeof parentChild.$inferSelect
+export type NewParentChild = typeof parentChild.$inferInsert
 
 export const usersRelations = relations(users, ({ many }) => ({
-  children: many(parentChildren),
+  children: many(parentChild),
 }))
 
-export const childrenRelations = relations(children, ({ one, many }) => ({
+export const childRelations = relations(child, ({ one, many }) => ({
   creator: one(users, {
-    fields: [children.createdBy],
+    fields: [child.createdBy],
     references: [users.id],
   }),
-  parents: many(parentChildren),
+  parents: many(parentChild),
 }))
 
-export const parentChildrenRelations = relations(parentChildren, ({ one }) => ({
+export const parentChildRelations = relations(parentChild, ({ one }) => ({
   parent: one(users, {
-    fields: [parentChildren.parentId],
+    fields: [parentChild.parentId],
     references: [users.id],
   }),
-  child: one(children, {
-    fields: [parentChildren.childId],
-    references: [children.id],
+  child: one(child, {
+    fields: [parentChild.childId],
+    references: [child.id],
   }),
 }))

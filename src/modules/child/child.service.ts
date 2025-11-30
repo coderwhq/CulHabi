@@ -1,6 +1,6 @@
 import { and, eq } from 'drizzle-orm'
 import { db } from '../../db/client.js'
-import { children, parentChildren, users } from '../../db/schema.js'
+import { child, parentChild, users } from '../../db/schema.js'
 import type { AddParentDto, ChildWithParentsDto, CreateChildDto, UpdateChildDto } from './child.dto.js'
 
 const childWithParents = {
@@ -11,8 +11,8 @@ const childWithParents = {
   },
 } as const
 
-const fetchChild = async (childId: string) => db.query.children.findFirst({
-  where: eq(children.id, childId),
+const fetchChild = async (childId: string) => db.query.child.findFirst({
+  where: eq(child.id, childId),
   with: childWithParents,
 })
 
@@ -22,10 +22,10 @@ const normalizeChild = (child: Awaited<ReturnType<typeof fetchChild>>): ChildWit
 }
 
 const hasParentLink = async (childId: string, parentId: string) => {
-  const link = await db.query.parentChildren.findFirst({
+  const link = await db.query.parentChild.findFirst({
     where: and(
-      eq(parentChildren.childId, childId),
-      eq(parentChildren.parentId, parentId)
+      eq(parentChild.childId, childId),
+      eq(parentChild.parentId, parentId)
     ),
   })
 
@@ -35,14 +35,14 @@ const hasParentLink = async (childId: string, parentId: string) => {
 export const childService = {
   async create(data: CreateChildDto, userId: string): Promise<ChildWithParentsDto> {
     const child = await db.transaction(async (tx) => {
-      const [created] = await tx.insert(children).values({
+      const [created] = await tx.insert(child).values({
         name: data.name,
         birthDate: data.birthDate ?? null,
         gender: data.gender,
         createdBy: userId,
       }).returning()
 
-      await tx.insert(parentChildren).values({
+      await tx.insert(parentChild).values({
         parentId: userId,
         childId: created.id,
         relationshipType: data.relationshipType ?? null,
@@ -73,8 +73,8 @@ export const childService = {
   },
 
   async listForParent(parentId: string): Promise<ChildWithParentsDto[]> {
-    const links = await db.query.parentChildren.findMany({
-      where: eq(parentChildren.parentId, parentId),
+    const links = await db.query.parentChild.findMany({
+      where: eq(parentChild.parentId, parentId),
       with: {
         child: {
           with: childWithParents,
@@ -91,7 +91,7 @@ export const childService = {
     const isParent = await hasParentLink(childId, parentId)
     if (!isParent) return null
 
-    const updateData: Partial<typeof children.$inferInsert> = {}
+    const updateData: Partial<typeof child.$inferInsert> = {}
 
     if (data.name !== undefined) {
       updateData.name = data.name
@@ -109,9 +109,9 @@ export const childService = {
       return this.findById(childId, parentId)
     }
 
-    await db.update(children)
+    await db.update(child)
       .set(updateData)
-      .where(eq(children.id, childId))
+      .where(eq(child.id, childId))
 
     return this.findById(childId, parentId)
   },
@@ -128,7 +128,7 @@ export const childService = {
       throw new Error('Parent user not found')
     }
 
-    await db.insert(parentChildren).values({
+    await db.insert(parentChild).values({
       parentId: data.parentId,
       childId,
       relationshipType: data.relationshipType ?? null,

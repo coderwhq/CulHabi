@@ -77,7 +77,7 @@ childRoutes.openapi(
     ],
     responses: {
       200: {
-        description: 'List children for current user',
+        description: 'List child for current user',
         content: {
           'application/json': {
             schema: ResponseSchema(z.array(ChildWithParentsSchema)),

@@ -1,6 +1,6 @@
 import { and, eq } from 'drizzle-orm'
 import { db } from '../../db/client.js'
-import { Child, parentChild, User } from '../../db/schema.js'
+import { Child, ParentChild, User } from '../../db/schema.js'
 import type { AddParentDto, ChildWithParentsDto, CreateChildDto, UpdateChildDto } from './child.dto.js'
 
 const childWithParents = {
@@ -22,10 +22,10 @@ const normalizeChild = (child: Awaited<ReturnType<typeof fetchChild>>): ChildWit
 }
 
 const hasParentLink = async (childId: string, parentId: string) => {
-  const link = await db.query.parentChild.findFirst({
+  const link = await db.query.ParentChild.findFirst({
     where: and(
-      eq(parentChild.childId, childId),
-      eq(parentChild.parentId, parentId)
+      eq(ParentChild.childId, childId),
+      eq(ParentChild.parentId, parentId)
     ),
   })
 
@@ -42,7 +42,7 @@ export const childService = {
         createdBy: userId,
       }).returning()
 
-      await tx.insert(parentChild).values({
+      await tx.insert(ParentChild).values({
         parentId: userId,
         childId: created.id,
         relationshipType: data.relationshipType ?? null,
@@ -73,8 +73,8 @@ export const childService = {
   },
 
   async listForParent(parentId: string): Promise<ChildWithParentsDto[]> {
-    const links = await db.query.parentChild.findMany({
-      where: eq(parentChild.parentId, parentId),
+    const links = await db.query.ParentChild.findMany({
+      where: eq(ParentChild.parentId, parentId),
       with: {
         child: {
           with: childWithParents,
@@ -128,7 +128,7 @@ export const childService = {
       throw new Error('Parent user not found')
     }
 
-    await db.insert(parentChild).values({
+    await db.insert(ParentChild).values({
       parentId: data.parentId,
       childId,
       relationshipType: data.relationshipType ?? null,

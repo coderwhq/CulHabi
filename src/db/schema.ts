@@ -48,7 +48,7 @@ export const Child = sqliteTable('child', {
     .$onUpdate(() => new Date()),
 })
 
-export const parentChild = sqliteTable('parent_child', {
+export const ParentChild = sqliteTable('parent_child', {
   parentId: text('parent_id')
     .notNull()
     .references(() => User.id, { onDelete: 'cascade' }),
@@ -64,7 +64,7 @@ export const parentChild = sqliteTable('parent_child', {
 ])
 
 export const userRelations = relations(User, ({ many }) => ({
-  children: many(parentChild),
+  children: many(ParentChild),
 }))
 
 export const childRelations = relations(Child, ({ one, many }) => ({
@@ -72,16 +72,16 @@ export const childRelations = relations(Child, ({ one, many }) => ({
     fields: [Child.createdBy],
     references: [User.id],
   }),
-  parents: many(parentChild),
+  parents: many(ParentChild),
 }))
 
-export const parentChildRelations = relations(parentChild, ({ one }) => ({
+export const parentChildRelations = relations(ParentChild, ({ one }) => ({
   parent: one(User, {
-    fields: [parentChild.parentId],
+    fields: [ParentChild.parentId],
     references: [User.id],
   }),
   child: one(Child, {
-    fields: [parentChild.childId],
+    fields: [ParentChild.childId],
     references: [Child.id],
   }),
 }))

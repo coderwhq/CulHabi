@@ -1,5 +1,5 @@
-import { sqliteTable, text, integer } from 'drizzle-orm/sqlite-core'
-import { sql } from 'drizzle-orm'
+import { relations, sql } from 'drizzle-orm'
+import { integer, primaryKey, sqliteTable, text } from 'drizzle-orm/sqlite-core'
 import { createId } from '@paralleldrive/cuid2'
 
 export const users = sqliteTable('users', {
@@ -20,3 +20,64 @@ export const users = sqliteTable('users', {
 
 export type User = typeof users.$inferSelect
 export type NewUser = typeof users.$inferInsert
+
+export const children = sqliteTable('children', {
+  id: text('id').primaryKey().$defaultFn(() => createId()),
+  name: text('name').notNull(),
+  birthDate: integer('birth_date', { mode: 'timestamp' }),
+  gender: text('gender', { enum: ['MALE', 'FEMALE', 'PREFER_NOT_TO_SAY'] }).notNull(),
+  createdBy: text('created_by')
+    .notNull()
+    .references(() => users.id),
+  createdAt: integer('created_at', { mode: 'timestamp' })
+    .notNull()
+    .default(sql`(unixepoch())`),
+  updatedAt: integer('updated_at', { mode: 'timestamp' })
+    .notNull()
+    .default(sql`(unixepoch())`)
+    .$onUpdate(() => new Date()),
+})
+
+export type Child = typeof children.$inferSelect
+export type NewChild = typeof children.$inferInsert
+
+export const parentChildren = sqliteTable('parent_children', {
+  parentId: text('parent_id')
+    .notNull()
+    .references(() => users.id, { onDelete: 'cascade' }),
+  childId: text('child_id')
+    .notNull()
+    .references(() => children.id, { onDelete: 'cascade' }),
+  relationshipType: text('relationship_type', { enum: ['MOTHER', 'FATHER'] }),
+  createdAt: integer('created_at', { mode: 'timestamp' })
+    .notNull()
+    .default(sql`(unixepoch())`),
+}, (table) => [
+  primaryKey({ columns: [table.parentId, table.childId] }),
+])
+
+export type ParentChild = typeof parentChildren.$inferSelect
+export type NewParentChild = typeof parentChildren.$inferInsert
+
+export const usersRelations = relations(users, ({ many }) => ({
+  children: many(parentChildren),
+}))
+
+export const childrenRelations = relations(children, ({ one, many }) => ({
+  creator: one(users, {
+    fields: [children.createdBy],
+    references: [users.id],
+  }),
+  parents: many(parentChildren),
+}))
+
+export const parentChildrenRelations = relations(parentChildren, ({ one }) => ({
+  parent: one(users, {
+    fields: [parentChildren.parentId],
+    references: [users.id],
+  }),
+  child: one(children, {
+    fields: [parentChildren.childId],
+    references: [children.id],
+  }),
+}))

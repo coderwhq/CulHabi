@@ -14,7 +14,6 @@ export const File = sqliteTable(
   }
 )
 
-
 export const User = sqliteTable('user', {
   id: text('id').primaryKey().$defaultFn(() => createId()),
   name: text('name'),
@@ -63,11 +62,11 @@ export const ParentChild = sqliteTable('parent_child', {
   primaryKey({ columns: [table.parentId, table.childId] }),
 ])
 
-export const userRelations = relations(User, ({ many }) => ({
+export const UserRelations = relations(User, ({ many }) => ({
   children: many(ParentChild),
 }))
 
-export const childRelations = relations(Child, ({ one, many }) => ({
+export const ChildRelations = relations(Child, ({ one, many }) => ({
   creator: one(User, {
     fields: [Child.createdBy],
     references: [User.id],
@@ -75,7 +74,7 @@ export const childRelations = relations(Child, ({ one, many }) => ({
   parents: many(ParentChild),
 }))
 
-export const parentChildRelations = relations(ParentChild, ({ one }) => ({
+export const ParentChildRelations = relations(ParentChild, ({ one }) => ({
   parent: one(User, {
     fields: [ParentChild.parentId],
     references: [User.id],

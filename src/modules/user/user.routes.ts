@@ -111,42 +111,6 @@ userRoutes.openapi(
   }
 )
 
-userRoutes.openapi(
-  createRoute({
-    method: 'get',
-    path: '/{id}',
-    tags: ['User'],
-    request: {
-      params: z.object({
-        id: z.string()
-      })
-    },
-    responses: {
-      200: {
-        description: 'User found',
-        content: {
-          'application/json': {
-            schema: ResponseSchema(UserSchema)
-          }
-        }
-      },
-      404: {
-        description: 'User not found',
-      }
-    }
-  }),
-  async (c) => {
-    const { id } = c.req.valid('param')
-    const user = await userService.findById(id)
-    
-    if (!user) {
-      return c.json(errorResponse('User not found'), 404)
-    }
-    
-    return c.json(successResponse(user))
-  }
-)
-
 userRoutes.use('/me', auth)
 userRoutes.openapi(
   createRoute({
@@ -188,6 +152,42 @@ userRoutes.openapi(
   async (c) => {
     const payload = c.get('jwtPayload')
     const user = await userService.findById(payload.sub)
+    
+    if (!user) {
+      return c.json(errorResponse('User not found'), 404)
+    }
+    
+    return c.json(successResponse(user))
+  }
+)
+
+userRoutes.openapi(
+  createRoute({
+    method: 'get',
+    path: '/{id}',
+    tags: ['User'],
+    request: {
+      params: z.object({
+        id: z.string()
+      })
+    },
+    responses: {
+      200: {
+        description: 'User found',
+        content: {
+          'application/json': {
+            schema: ResponseSchema(UserSchema)
+          }
+        }
+      },
+      404: {
+        description: 'User not found',
+      }
+    }
+  }),
+  async (c) => {
+    const { id } = c.req.valid('param')
+    const user = await userService.findById(id)
     
     if (!user) {
       return c.json(errorResponse('User not found'), 404)

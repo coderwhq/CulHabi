@@ -4,13 +4,11 @@ export const GenderEnum = z.enum(['MALE', 'FEMALE', 'PREFER_NOT_TO_SAY'])
 export const RelationshipTypeEnum = z.enum(['MOTHER', 'FATHER'])
 
 export const ParentInfoSchema = z.object({
-  parentId: z.string(),
+  id: z.string(),
+  name: z.string().nullable(),
+  phone: z.string().nullable(),
+  avatar: z.string().nullable(),
   relationshipType: RelationshipTypeEnum.nullable(),
-  parent: z.object({
-    id: z.string(),
-    name: z.string().nullable(),
-    phone: z.string().nullable(),
-  }).optional(),
 })
 
 export const ChildSchema = z.object({

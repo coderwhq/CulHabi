@@ -1,3 +1,4 @@
+import { createId } from '@paralleldrive/cuid2'
 import { and, eq } from 'drizzle-orm'
 import { db } from '../../db/client.js'
 import { Child, ParentChild, User } from '../../db/schema.js'
@@ -18,7 +19,16 @@ const fetchChild = async (childId: string) => db.query.Child.findFirst({
 
 const normalizeChild = (child: Awaited<ReturnType<typeof fetchChild>>): ChildWithParentsDto | null => {
   if (!child) return null
-  return { ...child, parents: child.parents ?? [] }
+  return {
+    ...child,
+    parents: child.parents.map((p) => ({
+      id: p.parent.id,
+      name: p.parent.name,
+      phone: p.parent.phone,
+      avatar: p.parent.avatar,
+      relationshipType: p.relationshipType,
+    })),
+  }
 }
 
 const hasParentLink = async (childId: string, parentId: string) => {
@@ -34,24 +44,25 @@ const hasParentLink = async (childId: string, parentId: string) => {
 
 export const childService = {
   async create(data: CreateChildDto, userId: string): Promise<ChildWithParentsDto> {
-    const child = await db.transaction(async (tx) => {
-      const [created] = await tx.insert(Child).values({
+    const newChildId = createId()
+
+    db.transaction((tx) => {
+      tx.insert(Child).values({
+        id: newChildId,
         name: data.name,
         birthDate: data.birthDate ?? null,
         gender: data.gender,
         createdBy: userId,
-      }).returning()
+      }).run()
 
-      await tx.insert(ParentChild).values({
+      tx.insert(ParentChild).values({
         parentId: userId,
-        childId: created.id,
+        childId: newChildId,
         relationshipType: data.relationshipType ?? null,
-      }).onConflictDoNothing()
-
-      return created
+      }).run()
     })
 
-    const createdChild = await this.findById(child.id, userId)
+    const createdChild = await this.findById(newChildId, userId)
 
     if (!createdChild) {
       throw new Error('Failed to load created child')

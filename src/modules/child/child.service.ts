@@ -1,6 +1,6 @@
 import { and, eq } from 'drizzle-orm'
 import { db } from '../../db/client.js'
-import { child, parentChild, User } from '../../db/schema.js'
+import { Child, parentChild, User } from '../../db/schema.js'
 import type { AddParentDto, ChildWithParentsDto, CreateChildDto, UpdateChildDto } from './child.dto.js'
 
 const childWithParents = {
@@ -11,8 +11,8 @@ const childWithParents = {
   },
 } as const
 
-const fetchChild = async (childId: string) => db.query.child.findFirst({
-  where: eq(child.id, childId),
+const fetchChild = async (childId: string) => db.query.Child.findFirst({
+  where: eq(Child.id, childId),
   with: childWithParents,
 })
 
@@ -35,7 +35,7 @@ const hasParentLink = async (childId: string, parentId: string) => {
 export const childService = {
   async create(data: CreateChildDto, userId: string): Promise<ChildWithParentsDto> {
     const child = await db.transaction(async (tx) => {
-      const [created] = await tx.insert(child).values({
+      const [created] = await tx.insert(Child).values({
         name: data.name,
         birthDate: data.birthDate ?? null,
         gender: data.gender,
@@ -91,7 +91,7 @@ export const childService = {
     const isParent = await hasParentLink(childId, parentId)
     if (!isParent) return null
 
-    const updateData: Partial<typeof child.$inferInsert> = {}
+    const updateData: Partial<typeof Child.$inferInsert> = {}
 
     if (data.name !== undefined) {
       updateData.name = data.name
@@ -109,9 +109,9 @@ export const childService = {
       return this.findById(childId, parentId)
     }
 
-    await db.update(child)
+    await db.update(Child)
       .set(updateData)
-      .where(eq(child.id, childId))
+      .where(eq(Child.id, childId))
 
     return this.findById(childId, parentId)
   },
@@ -120,7 +120,7 @@ export const childService = {
     const isParent = await hasParentLink(childId, actorId)
     if (!isParent) return null
 
-    const userExists = await db.query.user.findFirst({
+    const userExists = await db.query.User.findFirst({
       where: eq(User.id, data.parentId),
     })
 

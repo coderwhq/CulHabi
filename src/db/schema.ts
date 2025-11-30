@@ -2,7 +2,7 @@ import { relations, sql } from 'drizzle-orm'
 import { integer, primaryKey, sqliteTable, text } from 'drizzle-orm/sqlite-core'
 import { createId } from '@paralleldrive/cuid2'
 
-export const file = sqliteTable(
+export const File = sqliteTable(
   'file',
   {
     id: text('id').primaryKey().$defaultFn(() => createId()),
@@ -31,7 +31,7 @@ export const User = sqliteTable('user', {
   deletedAt: integer('deleted_at', { mode: 'timestamp' }),
 })
 
-export const child = sqliteTable('child', {
+export const Child = sqliteTable('child', {
   id: text('id').primaryKey().$defaultFn(() => createId()),
   name: text('name').notNull(),
   birthDate: integer('birth_date', { mode: 'timestamp' }),
@@ -54,7 +54,7 @@ export const parentChild = sqliteTable('parent_child', {
     .references(() => User.id, { onDelete: 'cascade' }),
   childId: text('child_id')
     .notNull()
-    .references(() => child.id, { onDelete: 'cascade' }),
+    .references(() => Child.id, { onDelete: 'cascade' }),
   relationshipType: text('relationship_type', { enum: ['MOTHER', 'FATHER'] }),
   createdAt: integer('created_at', { mode: 'timestamp' })
     .notNull()
@@ -67,9 +67,9 @@ export const userRelations = relations(User, ({ many }) => ({
   children: many(parentChild),
 }))
 
-export const childRelations = relations(child, ({ one, many }) => ({
+export const childRelations = relations(Child, ({ one, many }) => ({
   creator: one(User, {
-    fields: [child.createdBy],
+    fields: [Child.createdBy],
     references: [User.id],
   }),
   parents: many(parentChild),
@@ -80,8 +80,8 @@ export const parentChildRelations = relations(parentChild, ({ one }) => ({
     fields: [parentChild.parentId],
     references: [User.id],
   }),
-  child: one(child, {
+  child: one(Child, {
     fields: [parentChild.childId],
-    references: [child.id],
+    references: [Child.id],
   }),
 }))

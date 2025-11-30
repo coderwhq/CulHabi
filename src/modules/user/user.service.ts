@@ -30,7 +30,8 @@ export const userService = {
       action: 'WELCOME_EMAIL'
     })
 
-    return user
+    const { password, ...userWithoutPassword } = user
+    return userWithoutPassword
   },
 
   async login(data: LoginUserDto) {
@@ -48,12 +49,21 @@ export const userService = {
       throw new Error('Invalid credentials')
     }
 
-    return user
+    const { password, ...userWithoutPassword } = user
+    return userWithoutPassword
   },
 
   async findById(id: string) {
     return db.query.User.findFirst({
-      where: eq(User.id, id)
+      where: eq(User.id, id),
+      columns: {
+        id: true,
+        name: true,
+        phone: true,
+        avatar: true,
+        createdAt: true,
+        updatedAt: true,
+      },
     })
   },
 
@@ -63,6 +73,9 @@ export const userService = {
       .where(eq(User.id, id))
       .returning()
     
-    return user
+    if (!user) return null
+
+    const { password, ...userWithoutPassword } = user
+    return userWithoutPassword
   }
 }

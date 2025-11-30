@@ -1,7 +1,7 @@
 import { eq } from 'drizzle-orm'
 import { hash, compare } from 'bcryptjs'
 import { db } from '../../db/client.js'
-import { users } from '../../db/schema.js'
+import { User } from '../../db/schema.js'
 import { createQueue } from '../../lib/queue.js'
 import { USER_QUEUE_NAME, type UserJobData } from './user.worker.js'
 import type { CreateUserDto, UpdateUserDto, LoginUserDto } from './user.dto.js'
@@ -10,8 +10,8 @@ const userQueue = createQueue<UserJobData>(USER_QUEUE_NAME)
 
 export const userService = {
   async create(data: CreateUserDto) {
-    const existing = await db.query.users.findFirst({
-      where: eq(users.phone, data.phone)
+    const existing = await db.query.User.findFirst({
+      where: eq(User.phone, data.phone)
     })
 
     if (existing) {
@@ -20,7 +20,7 @@ export const userService = {
 
     const hashedPassword = await hash(data.password, 10)
 
-    const [user] = await db.insert(users).values({
+    const [user] = await db.insert(User).values({
       ...data,
       password: hashedPassword
     }).returning()
@@ -34,8 +34,8 @@ export const userService = {
   },
 
   async login(data: LoginUserDto) {
-    const user = await db.query.users.findFirst({
-      where: eq(users.phone, data.phone)
+    const user = await db.query.User.findFirst({
+      where: eq(User.phone, data.phone)
     })
 
     if (!user?.password) {
@@ -52,15 +52,15 @@ export const userService = {
   },
 
   async findById(id: string) {
-    return db.query.users.findFirst({
-      where: eq(users.id, id)
+    return db.query.User.findFirst({
+      where: eq(User.id, id)
     })
   },
 
   async update(id: string, data: UpdateUserDto) {
-    const [user] = await db.update(users)
+    const [user] = await db.update(User)
       .set(data)
-      .where(eq(users.id, id))
+      .where(eq(User.id, id))
       .returning()
     
     return user

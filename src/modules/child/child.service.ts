@@ -1,6 +1,6 @@
 import { and, eq } from 'drizzle-orm'
 import { db } from '../../db/client.js'
-import { child, parentChild, users } from '../../db/schema.js'
+import { child, parentChild, User } from '../../db/schema.js'
 import type { AddParentDto, ChildWithParentsDto, CreateChildDto, UpdateChildDto } from './child.dto.js'
 
 const childWithParents = {
@@ -120,8 +120,8 @@ export const childService = {
     const isParent = await hasParentLink(childId, actorId)
     if (!isParent) return null
 
-    const userExists = await db.query.users.findFirst({
-      where: eq(users.id, data.parentId),
+    const userExists = await db.query.user.findFirst({
+      where: eq(User.id, data.parentId),
     })
 
     if (!userExists) {

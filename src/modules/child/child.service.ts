@@ -1,8 +1,8 @@
 import { createId } from '@paralleldrive/cuid2'
 import { and, eq } from 'drizzle-orm'
 import { db } from '../../db/client.js'
-import { Child, ParentChild, User } from '../../db/schema.js'
-import type { AddParentDto, ChildWithParentsDto, CreateChildDto, UpdateChildDto } from './child.dto.js'
+import { Child, ParentChild } from '../../db/schema.js'
+import type { ChildWithParentsDto, CreateChildDto, UpdateChildDto } from './child.dto.js'
 
 const childWithParents = {
   parents: {

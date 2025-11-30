@@ -30,7 +30,7 @@ export const userService = {
       action: 'WELCOME_EMAIL'
     })
 
-    const { password, ...userWithoutPassword } = user
+    const { password: _password, ...userWithoutPassword } = user
     return userWithoutPassword
   },
 
@@ -49,7 +49,7 @@ export const userService = {
       throw new Error('Invalid credentials')
     }
 
-    const { password, ...userWithoutPassword } = user
+    const { password: _password, ...userWithoutPassword } = user
     return userWithoutPassword
   },
 
@@ -75,7 +75,7 @@ export const userService = {
     
     if (!user) return null
 
-    const { password, ...userWithoutPassword } = user
+    const { password: _password, ...userWithoutPassword } = user
     return userWithoutPassword
   }
 }

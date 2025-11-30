@@ -1,7 +1,6 @@
 import { OpenAPIHono, createRoute, z } from '@hono/zod-openapi'
 import { childService } from './child.service.js'
 import {
-  AddParentSchema,
   ChildWithParentsSchema,
   CreateChildSchema,
   UpdateChildSchema,

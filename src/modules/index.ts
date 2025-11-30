@@ -2,6 +2,7 @@ import { OpenAPIHono, createRoute, z } from '@hono/zod-openapi'
 import { swaggerUI } from '@hono/swagger-ui'
 import { userRoutes } from './user/user.routes.js'
 import { childRoutes } from './child/child.routes.js'
+import { fileRoutes } from './file/file.routes.js'
 import { ResponseSchema, successResponse } from '../lib/response.js'
 import type { AuthVariables } from '../lib/auth.js'
 
@@ -15,6 +16,7 @@ routerApp.openAPIRegistry.registerComponent('securitySchemes', 'Bearer', {
 
 routerApp.route('/user', userRoutes)
 routerApp.route('/child', childRoutes)
+routerApp.route('/file', fileRoutes)
 
 routerApp.openapi(
   createRoute({

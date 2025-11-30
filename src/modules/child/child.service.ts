@@ -126,25 +126,4 @@ export const childService = {
 
     return this.findById(childId, parentId)
   },
-
-  async addParent(childId: string, actorId: string, data: AddParentDto): Promise<ChildWithParentsDto | null> {
-    const isParent = await hasParentLink(childId, actorId)
-    if (!isParent) return null
-
-    const userExists = await db.query.User.findFirst({
-      where: eq(User.id, data.parentId),
-    })
-
-    if (!userExists) {
-      throw new Error('Parent user not found')
-    }
-
-    await db.insert(ParentChild).values({
-      parentId: data.parentId,
-      childId,
-      relationshipType: data.relationshipType ?? null,
-    }).onConflictDoNothing()
-
-    return this.findById(childId, actorId)
-  },
 }

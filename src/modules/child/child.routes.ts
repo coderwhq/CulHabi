@@ -5,7 +5,7 @@ import {
   CreateChildSchema,
   UpdateChildSchema,
 } from './child.dto.js'
-import { ResponseSchema, errorResponse, successResponse } from '../../lib/response.js'
+import { ResponseSchema, errorResponse, successResponse, PaginatedResponseSchema, paginatedResponse } from '../../lib/response.js'
 import { auth, type AuthVariables } from '../../lib/auth.js'
 
 export const childRoutes = new OpenAPIHono<{ Variables: AuthVariables }>()
@@ -74,12 +74,18 @@ childRoutes.openapi(
         Bearer: [],
       },
     ],
+    request: {
+      query: z.object({
+        limit: z.coerce.number().min(1).max(100).default(10),
+        offset: z.coerce.number().min(0).default(0),
+      }),
+    },
     responses: {
       200: {
         description: 'List child for current user',
         content: {
           'application/json': {
-            schema: ResponseSchema(z.array(ChildWithParentsSchema)),
+            schema: PaginatedResponseSchema(ChildWithParentsSchema),
           },
         },
       },
@@ -87,8 +93,10 @@ childRoutes.openapi(
   }),
   async (c) => {
     const payload = c.get('jwtPayload')
-    const list = await childService.listForParent(payload.sub)
-    return c.json(successResponse(list))
+    const { limit, offset } = c.req.valid('query')
+    const { list, total } = await childService.listForParent(payload.sub, limit, offset)
+    const current = Math.floor(offset / limit) + 1
+    return c.json(paginatedResponse(list, current, limit, total))
   }
 )
 

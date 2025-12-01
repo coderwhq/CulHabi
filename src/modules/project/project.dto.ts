@@ -1,0 +1,93 @@
+import { z } from 'zod'
+import {
+  PROJECT_CATEGORY_ENUM,
+  PROJECT_STATUS_ENUM,
+  TASK_REPEAT_RULE_ENUM,
+  TASK_STATUS_ENUM,
+} from '../../db/schema.js'
+
+export const ProjectCategoryEnum = z.enum(PROJECT_CATEGORY_ENUM)
+export const ProjectStatusEnum = z.enum(PROJECT_STATUS_ENUM)
+export const TaskRepeatRuleEnum = z.enum(TASK_REPEAT_RULE_ENUM)
+export const TaskStatusEnum = z.enum(TASK_STATUS_ENUM)
+
+// --- Project Schemas ---
+
+export const ProjectSchema = z.object({
+  id: z.string(),
+  title: z.string(),
+  description: z.string().nullable(),
+  category: ProjectCategoryEnum,
+  status: ProjectStatusEnum,
+  startDate: z.date(),
+  endDate: z.date().nullable(),
+  createdAt: z.date(),
+  updatedAt: z.date(),
+})
+
+export const CreateProjectSchema = z.object({
+  title: z.string().min(1, 'Title is required'),
+  description: z.string().optional(),
+  category: ProjectCategoryEnum.optional(),
+  startDate: z.coerce.date(),
+  endDate: z.coerce.date().optional(),
+})
+
+export const UpdateProjectSchema = z.object({
+  title: z.string().min(1).optional(),
+  description: z.string().optional(),
+  category: ProjectCategoryEnum.optional(),
+  status: ProjectStatusEnum.optional(),
+  startDate: z.coerce.date().optional(),
+  endDate: z.coerce.date().optional(),
+})
+
+// --- Task Schemas ---
+
+export const TaskSchema = z.object({
+  id: z.string(),
+  projectId: z.string(),
+  title: z.string(),
+  description: z.string().nullable(),
+  points: z.number(),
+  dueTime: z.string().nullable(), // Stored as text in DB, usually ISO string
+  repeatRule: TaskRepeatRuleEnum,
+  sortOrder: z.number().nullable(),
+  status: TaskStatusEnum,
+  completedAt: z.date().nullable(),
+  createdAt: z.date(),
+  updatedAt: z.date(),
+})
+
+export const CreateTaskSchema = z.object({
+  title: z.string().min(1, 'Title is required'),
+  description: z.string().optional(),
+  points: z.number().int().min(0).default(0),
+  dueTime: z.string().datetime().optional(), // Expecting ISO string
+  repeatRule: TaskRepeatRuleEnum.optional(),
+})
+
+export const UpdateTaskSchema = z.object({
+  title: z.string().min(1).optional(),
+  description: z.string().optional(),
+  points: z.number().int().min(0).optional(),
+  dueTime: z.string().datetime().optional(),
+  repeatRule: TaskRepeatRuleEnum.optional(),
+  status: TaskStatusEnum.optional(),
+  sortOrder: z.number().optional(),
+})
+
+// --- Composite Schemas ---
+
+export const ProjectWithTasksSchema = ProjectSchema.extend({
+  tasks: z.array(TaskSchema).default([]),
+})
+
+export type ProjectDto = z.infer<typeof ProjectSchema>
+export type CreateProjectDto = z.infer<typeof CreateProjectSchema>
+export type UpdateProjectDto = z.infer<typeof UpdateProjectSchema>
+
+export type TaskDto = z.infer<typeof TaskSchema>
+export type CreateTaskDto = z.infer<typeof CreateTaskSchema>
+export type UpdateTaskDto = z.infer<typeof UpdateTaskSchema>
+export type ProjectWithTasksDto = z.infer<typeof ProjectWithTasksSchema>

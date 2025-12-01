@@ -1,5 +1,5 @@
 import { createId } from '@paralleldrive/cuid2'
-import { and, eq } from 'drizzle-orm'
+import { and, eq, count } from 'drizzle-orm'
 import { db } from '../../db/client.js'
 import { Child, ParentChild } from '../../db/schema.js'
 import type { ChildWithParentsDto, CreateChildDto, UpdateChildDto } from './child.dto.js'
@@ -58,7 +58,7 @@ export const childService = {
       tx.insert(ParentChild).values({
         parentId: userId,
         childId: newChildId,
-        relationshipType: data.relationshipType ?? null,
+        ...(data.relationshipType ? { relationshipType: data.relationshipType } : {}),
       }).run()
     })
 
@@ -83,7 +83,7 @@ export const childService = {
     return normalizeChild(child)
   },
 
-  async listForParent(parentId: string): Promise<ChildWithParentsDto[]> {
+  async listForParent(parentId: string, limit: number = 10, offset: number = 0): Promise<{ list: ChildWithParentsDto[], total: number }> {
     const links = await db.query.ParentChild.findMany({
       where: eq(ParentChild.parentId, parentId),
       with: {
@@ -91,11 +91,21 @@ export const childService = {
           with: childWithParents,
         },
       },
+      limit,
+      offset,
     })
 
-    return links
+    const totalResult = await db.select({ count: count() })
+      .from(ParentChild)
+      .where(eq(ParentChild.parentId, parentId))
+    
+    const total = totalResult[0].count
+
+    const list = links
       .map((link) => normalizeChild(link.child))
       .filter((child): child is ChildWithParentsDto => Boolean(child))
+
+    return { list, total }
   },
 
   async update(childId: string, parentId: string, data: UpdateChildDto): Promise<ChildWithParentsDto | null> {

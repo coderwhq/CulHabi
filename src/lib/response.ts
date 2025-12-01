@@ -8,6 +8,18 @@ export const ResponseSchema = <T extends z.ZodType>(dataSchema: T) =>
     message: z.string()
   })
 
+export const PaginatedResponseSchema = <T extends z.ZodType>(itemSchema: T) =>
+  z.object({
+    success: z.boolean(),
+    data: z.object({
+      list: z.array(itemSchema),
+      current: z.number().optional(),
+      pageSize: z.number().optional(),
+      total: z.number().optional(),
+    }),
+    message: z.string()
+  })
+
 export type ResponseType<T> = {
   success: boolean
   data?: T

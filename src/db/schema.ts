@@ -78,6 +78,9 @@ export const ParentChild = sqliteTable('parent_child', {
 
 export const Project = sqliteTable('project', {
   id: text('id').primaryKey().$defaultFn(() => createId()),
+  workspaceId: text('workspace_id')
+    .notNull()
+    .references(() => Workspace.id, { onDelete: 'cascade' }),
   title: text('title').notNull(),
   description: text('description'),
   category: text('category', { enum: PROJECT_CATEGORY_ENUM })
@@ -206,6 +209,7 @@ export const WorkspaceRelations = relations(Workspace, ({ one, many }) => ({
     references: [Child.id],
   }),
   agentSessions: many(AgentSession),
+  projects: many(Project),
 }))
 
 export const AgentSessionRelations = relations(AgentSession, ({ one }) => ({
@@ -232,6 +236,10 @@ export const ParentChildRelations = relations(ParentChild, ({ one }) => ({
 
 export const ProjectRelations = relations(Project, ({ one, many }) => ({
   tasks: many(Task),
+  workspace: one(Workspace, {
+    fields: [Project.workspaceId],
+    references: [Workspace.id],
+  }),
 }))
 
 export const TaskRelations = relations(Task, ({ one }) => ({

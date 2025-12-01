@@ -82,7 +82,7 @@ export const childService = {
     return normalizeChild(child)
   },
 
-  async listForParent(parentId: string, limit: number = 10, offset: number = 0): Promise<{ list: ChildWithParentsDto[], total: number }> {
+  async listForParent(parentId: string, limit = 10, offset = 0): Promise<{ list: ChildWithParentsDto[], total: number }> {
     const links = await db.query.ParentChild.findMany({
       where: eq(ParentChild.parentId, parentId),
       with: {

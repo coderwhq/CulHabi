@@ -54,7 +54,7 @@ fileRoutes.openapi(
   }),
   async (c) => {
     const body = await c.req.parseBody()
-    const file = body['file']
+    const file = body.file
 
     if (!(file instanceof File)) {
       return c.json(errorResponse('File is required'), 400)

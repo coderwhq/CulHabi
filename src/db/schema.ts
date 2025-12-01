@@ -1,6 +1,6 @@
 import { createId } from '@paralleldrive/cuid2'
 import { relations, sql } from 'drizzle-orm'
-import { index, integer, primaryKey, sqliteTable, text, unique } from 'drizzle-orm/sqlite-core'
+import { index, integer, primaryKey, sqliteTable, text } from 'drizzle-orm/sqlite-core'
 
 export const GENDER_ENUM = ['PREFER_NOT_TO_SAY', 'MALE', 'FEMALE'] as const
 export const RELATIONSHIP_TYPE_ENUM = ['MOTHER', 'FATHER'] as const
@@ -191,7 +191,7 @@ export const UserRelations = relations(User, ({ many }) => ({
   children: many(ParentChild),
 }))
 
-export const ChildRelations = relations(Child, ({ one, many }) => ({
+export const ChildRelations = relations(Child, ({ many }) => ({
   parents: many(ParentChild),
   workspaces: many(Workspace),
 }))

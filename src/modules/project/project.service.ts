@@ -49,7 +49,7 @@ export const projectService = {
     return this.findById(id)
   },
 
-  async list(limit: number = 10, offset: number = 0, workspaceId?: string) {
+  async list(limit = 10, offset = 0, workspaceId?: string) {
     const where = workspaceId ? eq(Project.workspaceId, workspaceId) : undefined
 
     const list = await db.query.Project.findMany({
@@ -147,7 +147,7 @@ export const projectService = {
       })
     } else {
       // Normal update
-      const updateData: any = { ...data }
+      const updateData: Partial<typeof Task.$inferInsert> = { ...data }
       
       // If status is changed to something else than DONE, reset completedAt
       if (data.status && data.status !== 'DONE') {

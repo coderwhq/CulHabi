@@ -1,7 +1,7 @@
 import { createId } from '@paralleldrive/cuid2'
 import { eq, desc, asc, count } from 'drizzle-orm'
 import { db } from '../../db/client.js'
-import { Project, Task } from '../../db/schema.js'
+import { Project, Task, Workspace } from '../../db/schema.js'
 import type {
   CreateProjectDto,
   UpdateProjectDto,
@@ -30,6 +30,15 @@ const calculateNextDueDate = (currentDue: Date, rule: string): Date => {
 
 export const projectService = {
   async create(data: CreateProjectDto) {
+    // Ensure workspace exists
+    const workspace = await db.query.Workspace.findFirst({
+      where: eq(Workspace.id, data.workspaceId),
+    })
+
+    if (!workspace) {
+      throw new Error('Workspace not found')
+    }
+
     const id = createId()
     await db.insert(Project).values({
       id,
@@ -40,14 +49,20 @@ export const projectService = {
     return this.findById(id)
   },
 
-  async list(limit: number = 10, offset: number = 0) {
+  async list(limit: number = 10, offset: number = 0, workspaceId?: string) {
+    const where = workspaceId ? eq(Project.workspaceId, workspaceId) : undefined
+
     const list = await db.query.Project.findMany({
+      where,
       orderBy: [desc(Project.createdAt)],
       limit,
       offset,
     })
 
-    const totalResult = await db.select({ count: count() }).from(Project)
+    const totalResult = await db.select({ count: count() })
+      .from(Project)
+      .where(where)
+    
     const total = totalResult[0].count
 
     return { list, total }

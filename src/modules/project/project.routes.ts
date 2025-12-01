@@ -75,6 +75,7 @@ projectRoutes.openapi(
       query: z.object({
         limit: z.coerce.number().min(1).max(100).default(10),
         offset: z.coerce.number().min(0).default(0),
+        workspaceId: z.string().optional(),
       }),
     },
     responses: {
@@ -89,8 +90,8 @@ projectRoutes.openapi(
     },
   }),
   async (c) => {
-    const { limit, offset } = c.req.valid('query')
-    const { list, total } = await projectService.list(limit, offset)
+    const { limit, offset, workspaceId } = c.req.valid('query')
+    const { list, total } = await projectService.list(limit, offset, workspaceId)
     const current = Math.floor(offset / limit) + 1
     return c.json(paginatedResponse(list, current, limit, total))
   }

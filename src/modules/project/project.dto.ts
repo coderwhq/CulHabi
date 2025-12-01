@@ -15,6 +15,7 @@ export const TaskStatusEnum = z.enum(TASK_STATUS_ENUM)
 
 export const ProjectSchema = z.object({
   id: z.string(),
+  workspaceId: z.string(),
   title: z.string(),
   description: z.string().nullable(),
   category: ProjectCategoryEnum,
@@ -26,6 +27,7 @@ export const ProjectSchema = z.object({
 })
 
 export const CreateProjectSchema = z.object({
+  workspaceId: z.string().min(1, 'Workspace ID is required'),
   title: z.string().min(1, 'Title is required'),
   description: z.string().optional(),
   category: ProjectCategoryEnum.optional(),

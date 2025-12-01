@@ -52,7 +52,6 @@ export const childService = {
         name: data.name,
         birthDate: data.birthDate ?? null,
         gender: data.gender,
-        createdBy: userId,
       }).run()
 
       tx.insert(ParentChild).values({

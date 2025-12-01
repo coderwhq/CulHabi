@@ -1,6 +1,6 @@
 import { createId } from '@paralleldrive/cuid2'
 import { relations, sql } from 'drizzle-orm'
-import { integer, primaryKey, sqliteTable, text } from 'drizzle-orm/sqlite-core'
+import { index, integer, primaryKey, sqliteTable, text, unique } from 'drizzle-orm/sqlite-core'
 
 export const GENDER_ENUM = ['PREFER_NOT_TO_SAY', 'MALE', 'FEMALE'] as const
 export const RELATIONSHIP_TYPE_ENUM = ['MOTHER', 'FATHER'] as const
@@ -8,6 +8,7 @@ export const PROJECT_CATEGORY_ENUM = ['OTHER', 'EDUCATION', 'HEALTH', 'ENTERTAIN
 export const PROJECT_STATUS_ENUM = ['DRAFT', 'ACTIVE', 'COMPLETED', 'ARCHIVED'] as const
 export const TASK_REPEAT_RULE_ENUM = ['DAILY', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'] as const
 export const TASK_STATUS_ENUM = ['TODO', 'IN_PROGRESS', 'DONE', 'ARCHIVED'] as const;
+export const WORKSPACE_STATUS_ENUM = ['ACTIVE', 'INACTIVE'] as const
 
 export type Gender = (typeof GENDER_ENUM)[number]
 export type RelationshipType = (typeof RELATIONSHIP_TYPE_ENUM)[number]
@@ -15,6 +16,7 @@ export type ProjectCategory = (typeof PROJECT_CATEGORY_ENUM)[number]
 export type ProjectStatus = (typeof PROJECT_STATUS_ENUM)[number]
 export type TaskRepeatRule = (typeof TASK_REPEAT_RULE_ENUM)[number]
 export type TaskStatus = (typeof TASK_STATUS_ENUM)[number]
+export type WorkspaceStatus = (typeof WORKSPACE_STATUS_ENUM)[number]
 
 export const File = sqliteTable('file',{
   id: text('id').primaryKey().$defaultFn(() => createId()),
@@ -48,9 +50,6 @@ export const Child = sqliteTable('child', {
   gender: text('gender', { enum: GENDER_ENUM })
     .notNull()
     .default('PREFER_NOT_TO_SAY'),
-  createdBy: text('created_by')
-    .notNull()
-    .references(() => User.id),
   createdAt: integer('created_at', { mode: 'timestamp' })
     .notNull()
     .default(sql`(unixepoch())`),
@@ -128,16 +127,96 @@ export const Task = sqliteTable('task', {
     .$onUpdate(() => new Date()),
 })
 
+export const Session = sqliteTable('session', {
+  id: text('id').primaryKey().$defaultFn(() => createId()),
+  sessionToken: text('session_token').notNull().unique(),
+  userId: text('user_id')
+    .notNull()
+    .references(() => User.id, { onDelete: 'cascade' }),
+  expires: integer('expires', { mode: 'timestamp' }).notNull(),
+})
+
+export const Workspace = sqliteTable('workspace', {
+  id: text('id').primaryKey().$defaultFn(() => createId()),
+  name: text('name').notNull(),
+  description: text('description'),
+  path: text('path').notNull().unique(),
+  status: text('status', { enum: WORKSPACE_STATUS_ENUM })
+    .notNull()
+    .default('ACTIVE'),
+  childId: text('child_id')
+    .notNull()
+    .references(() => Child.id, { onDelete: 'cascade' }),
+  createdAt: integer('created_at', { mode: 'timestamp' })
+    .notNull()
+    .default(sql`(unixepoch())`),
+  updatedAt: integer('updated_at', { mode: 'timestamp' })
+    .notNull()
+    .default(sql`(unixepoch())`)
+    .$onUpdate(() => new Date()),
+})
+
+export const AgentSession = sqliteTable('agent_session', {
+  id: text('id').primaryKey().$defaultFn(() => createId()),
+  sessionId: text('session_id').unique(),
+  workspaceId: text('workspace_id')
+    .notNull()
+    .references(() => Workspace.id, { onDelete: 'cascade' }),
+  userId: text('user_id')
+    .notNull()
+    .references(() => User.id, { onDelete: 'cascade' }),
+  title: text('title').notNull(),
+  messages: text('messages', { mode: 'json' }).notNull(),
+  bullJobId: text('bull_job_id').unique(),
+  createdAt: integer('created_at', { mode: 'timestamp' })
+    .notNull()
+    .default(sql`(unixepoch())`),
+  updatedAt: integer('updated_at', { mode: 'timestamp' })
+    .notNull()
+    .default(sql`(unixepoch())`)
+    .$onUpdate(() => new Date()),
+}, (table) => [
+  index('agent_session_workspace_user_idx').on(table.workspaceId, table.userId),
+  index('agent_session_created_at_idx').on(table.createdAt),
+  index('agent_session_bull_job_id_idx').on(table.bullJobId),
+  index('agent_session_session_id_idx').on(table.sessionId),
+])
+
 export const UserRelations = relations(User, ({ many }) => ({
+  agentSessions: many(AgentSession),
+  sessions: many(Session),
   children: many(ParentChild),
 }))
 
 export const ChildRelations = relations(Child, ({ one, many }) => ({
-  creator: one(User, {
-    fields: [Child.createdBy],
+  parents: many(ParentChild),
+  workspaces: many(Workspace),
+}))
+
+export const SessionRelations = relations(Session, ({ one }) => ({
+  user: one(User, {
+    fields: [Session.userId],
     references: [User.id],
   }),
-  parents: many(ParentChild),
+}))
+
+export const WorkspaceRelations = relations(Workspace, ({ one, many }) => ({
+  child: one(Child, {
+    fields: [Workspace.childId],
+    references: [Child.id],
+  }),
+  agentSessions: many(AgentSession),
+}))
+
+export const AgentSessionRelations = relations(AgentSession, ({ one }) => ({
+  user: one(User, {
+    fields: [AgentSession.userId],
+    references: [User.id],
+  }),
+  workspace: one(Workspace, {
+    fields: [AgentSession.workspaceId],
+    references: [Workspace.id],
+  }),
 }))
 
 export const ParentChildRelations = relations(ParentChild, ({ one }) => ({

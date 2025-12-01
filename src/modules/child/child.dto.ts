@@ -17,7 +17,6 @@ export const ChildSchema = z.object({
   name: z.string(),
   birthDate: z.date().nullable(),
   gender: GenderEnum,
-  createdBy: z.string(),
   createdAt: z.date(),
   updatedAt: z.date(),
 })

@@ -29,7 +29,7 @@
     <!-- My Family Section -->
     <view class="family-section">
       <view class="section-header">
-        <text class="section-title">我的家庭</text>
+        <text class="section-title">我的孩子</text>
         <view class="manage-btn" bindtap="onManageFamily">管理</view>
       </view>
       <scroll-view class="family-list" scroll-x enable-flex>

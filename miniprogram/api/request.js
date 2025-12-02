@@ -21,10 +21,16 @@ function request(url, method = 'GET', data = {}) {
       success(res) {
         console.log(res)
         // HTTP状态码为200才视为成功
-        if (res.statusCode === 200) {
+        if (res.data.success) {
           resolve(res);
         } else {
           // wx.request的特性，只要有响应就会走success回调，所以在这里判断状态，非200的均视为请求失败
+          if (res.statusCode === 401) {
+            wx.showToast({
+              title: '登录状态已过期，请重新登录',
+              icon: 'none'
+            });
+          }
           reject(res);
         }
       },

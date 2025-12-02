@@ -58,45 +58,38 @@ Page({
       } else {
         res = await request('/user', 'POST', { name, phone, password });
       }
-      
       wx.hideLoading();
+      if (isLogin) {
+        const { token, user } = res.data.data;
+        wx.setStorageSync('access_token', token);
+        this.setData({
+          user: user,
+        });
+        
+        wx.showToast({
+          title: '登录成功',
+          icon: 'success'
+        });
 
-      if (res.data.success) {
-        if (isLogin) {
-          const { token, user } = res.data.data;
-          wx.setStorageSync('access_token', token);
-          
-          wx.showToast({
-            title: '登录成功',
-            icon: 'success'
-          });
-
-          setTimeout(() => {
-            wx.navigateBack();
-          }, 1500);
-        } else {
-          wx.showToast({
-            title: '注册成功',
-            icon: 'success'
-          });
-          
-          // Switch to login mode after successful registration
-          setTimeout(() => {
-            this.toggleMode();
-          }, 1500);
-        }
+        setTimeout(() => {
+          wx.navigateBack();
+        }, 500);
       } else {
         wx.showToast({
-          title: res.data.message || (isLogin ? '登录失败' : '注册失败'),
-          icon: 'none'
+          title: '注册成功',
+          icon: 'success'
         });
+        
+        // Switch to login mode after successful registration
+        setTimeout(() => {
+          this.toggleMode();
+        }, 200);
       }
     } catch (err) {
       wx.hideLoading();
-      console.error(isLogin ? 'Login error' : 'Register error', err);
       wx.showToast({
-        title: '请求失败',
-        icon: 'none'
+        title: err.data.message || "请求失败",
+        icon: 'error'
       });
     }
   }

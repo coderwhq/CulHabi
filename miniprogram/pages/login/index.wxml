@@ -1,4 +1,4 @@
-<view class="container">
+<view class="login-container">
   <view class="header">
     <text class="title">{{isLogin ? '欢迎回来' : '创建账号'}}</text>
     <text class="subtitle">{{isLogin ? '登录您的 CulHabi 账号' : '加入 CulHabi，开启习惯养成之旅'}}</text>
@@ -19,7 +19,7 @@
     
     <view class="input-group">
       <text class="label">密码</text>
-      <input class="input" type="password" placeholder="{{isLogin ? '请输入密码' : '设置登录密码 (至少6位)'}}" model:value="{{password}}" />
+      <input class="input" type="text" password="true" placeholder="{{isLogin ? '请输入密码' : '设置登录密码 (至少6位)'}}" model:value="{{password}}" />
     </view>
 
     <button class="submit-btn" bindtap="handleSubmit">{{isLogin ? '登录' : '注册'}}</button>

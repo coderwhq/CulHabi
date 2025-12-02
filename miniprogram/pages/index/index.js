@@ -19,6 +19,14 @@ Page({
       console.error('后端健康检查失败:', err);
     });
   },
+  onShow() {
+    if (typeof this.getTabBar === 'function' &&
+      this.getTabBar()) {
+      this.getTabBar().setData({
+        value: 'home'
+      })
+    }
+  },
   bindViewTap() {
     wx.navigateTo({
       url: '../logs/logs'

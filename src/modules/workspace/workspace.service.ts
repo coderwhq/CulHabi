@@ -18,7 +18,7 @@ export const workspaceService = {
     })
 
     if (!parentChild) {
-      throw new Error('Child not found or access denied')
+      throw new Error('未找到孩子')
     }
 
     // 生成简单的工作区路径：用户ID-工作区名称-时间戳
@@ -49,7 +49,7 @@ export const workspaceService = {
     })
 
     if (!workspace) {
-      throw new Error('Failed to create workspace')
+      throw new Error('创建工作区失败')
     }
 
     return workspace

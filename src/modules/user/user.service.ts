@@ -15,7 +15,7 @@ export const userService = {
     })
 
     if (existing) {
-      throw new Error('User with this phone already exists')
+      throw new Error('该手机号用户已存在')
     }
 
     const hashedPassword = await hash(data.password, 10)
@@ -40,13 +40,13 @@ export const userService = {
     })
 
     if (!user?.password) {
-      throw new Error('Invalid credentials')
+      throw new Error('凭证无效')
     }
 
     const isValid = await compare(data.password, user.password)
 
     if (!isValid) {
-      throw new Error('Invalid credentials')
+      throw new Error('账号或密码错误')
     }
 
     const { password: _password, ...userWithoutPassword } = user

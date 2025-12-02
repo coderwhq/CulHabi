@@ -36,7 +36,7 @@ export const projectService = {
     })
 
     if (!workspace) {
-      throw new Error('Workspace not found')
+      throw new Error('工作区未找到')
     }
 
     const id = createId()

@@ -34,7 +34,7 @@ export const createResponse = <T>(success: boolean, data?: T, message = ''): Res
 })
 
 // 成功的响应
-export const successResponse = <T>(data: T, message = 'Success'): ResponseType<T> => 
+export const successResponse = <T>(data: T, message = '操作成功'): ResponseType<T> =>
   createResponse(true, data, message)
 
 // 失败的响应
@@ -61,7 +61,7 @@ export const paginatedResponse = <T>(
   current?: number, 
   pageSize?: number, 
   total?: number, 
-  message = 'Success'
+  message = '操作成功'
 ): PaginatedResponseType<T> => ({
   success: true,
   data: {

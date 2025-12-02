@@ -56,9 +56,9 @@ childRoutes.openapi(
 
     try {
       const child = await childService.create(data, payload.sub)
-      return c.json(successResponse(child, 'Child created'), 201)
+      return c.json(successResponse(child, '孩子创建成功'), 201)
     } catch (error) {
-      const message = error instanceof Error ? error.message : 'Failed to create child'
+      const message = error instanceof Error ? error.message : '创建孩子失败'
       return c.json(errorResponse(message), 400)
     }
   }
@@ -141,7 +141,7 @@ childRoutes.openapi(
     const child = await childService.findById(id, payload.sub)
 
     if (!child) {
-      return c.json(errorResponse('Child not found'), 404)
+      return c.json(errorResponse('未找到孩子'), 404)
     }
 
     return c.json(successResponse(child))
@@ -197,10 +197,10 @@ childRoutes.openapi(
     const child = await childService.update(id, payload.sub, data)
 
     if (!child) {
-      return c.json(errorResponse('Child not found or access denied'), 404)
+      return c.json(errorResponse('未找到孩子或拒绝访问'), 404)
     }
 
-    return c.json(successResponse(child, 'Child updated'))
+    return c.json(successResponse(child, '孩子更新成功'))
   }
 )
 
@@ -245,9 +245,9 @@ childRoutes.openapi(
     const success = await childService.delete(id, payload.sub)
 
     if (!success) {
-      return c.json(errorResponse('Child not found or access denied'), 404)
+      return c.json(errorResponse('未找到孩子或拒绝访问'), 404)
     }
 
-    return c.json(successResponse({ success: true }, 'Child deleted'))
+    return c.json(successResponse({ success: true }, '孩子删除成功'))
   }
 )

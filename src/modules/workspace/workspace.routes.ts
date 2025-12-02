@@ -52,9 +52,9 @@ workspaceRoutes.openapi(
 
     try {
       const workspace = await workspaceService.create(data, payload.sub)
-      return c.json(successResponse(workspace, 'Workspace created'), 201)
+      return c.json(successResponse(workspace, '工作区创建成功'), 201)
     } catch (error) {
-      const message = error instanceof Error ? error.message : 'Failed to create workspace'
+      const message = error instanceof Error ? error.message : '创建工作区失败'
       return c.json(errorResponse(message), 400)
     }
   }

@@ -11,13 +11,13 @@ export const UserSchema = z.object({
 
 export const CreateUserSchema = z.object({
   name: z.string(),
-  phone: z.string().min(1, 'Phone is required'),
-  password: z.string().min(6, 'Password must be at least 6 characters'),
+  phone: z.string().min(1, '手机号不能为空'),
+  password: z.string().min(6, '密码至少需要6个字符'),
 })
 
 export const LoginUserSchema = z.object({
-  phone: z.string().min(1, 'Phone is required'),
-  password: z.string().min(1, 'Password is required'),
+  phone: z.string().min(1, '手机号不能为空'),
+  password: z.string().min(1, '密码不能为空'),
 })
 
 export const LoginResponseSchema = z.object({

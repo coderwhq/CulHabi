@@ -26,7 +26,7 @@ export const ChildWithParentsSchema = ChildSchema.extend({
 })
 
 export const CreateChildSchema = z.object({
-  name: z.string().min(1, 'Name is required'),
+  name: z.string().min(1, '姓名不能为空'),
   birthDate: z.coerce.date().optional(),
   gender: GenderEnum,
   relationshipType: RelationshipTypeEnum.optional(),

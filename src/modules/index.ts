@@ -56,7 +56,7 @@ routerApp.get('/docs', swaggerUI({ url: '/openapi' }))
 
 routerApp.get('/', (c) => {
   return c.json(successResponse({
-    message: 'CulHabi API ready',
+    message: 'CulHabi API 已就绪',
     docs: '/docs',
     openapi: '/openapi'
   }))

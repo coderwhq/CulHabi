@@ -15,9 +15,9 @@ export const WorkspaceSchema = z.object({
 })
 
 export const CreateWorkspaceSchema = z.object({
-  name: z.string().min(1, 'Name is required'),
+  name: z.string().min(1, '名称不能为空'),
   description: z.string().optional(),
-  childId: z.string().min(1, 'Child ID is required'),
+  childId: z.string().min(1, '孩子ID不能为空'),
 })
 
 export type WorkspaceDto = z.infer<typeof WorkspaceSchema>

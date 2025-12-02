@@ -58,9 +58,9 @@ userRoutes.openapi(
       return c.json(successResponse({
         token,
         user,
-      }, 'Login successful'))
+      }, '登录成功'))
     } catch (error) {
-      const message = error instanceof Error ? error.message : 'Invalid credentials'
+      const message = error instanceof Error ? error.message : '凭证无效'
       return c.json(errorResponse(message), 401)
     }
   }
@@ -103,9 +103,9 @@ userRoutes.openapi(
     const data = c.req.valid('json')
     try {
       const user = await userService.create(data)
-      return c.json(successResponse(user, 'User created successfully'), 201)
+      return c.json(successResponse(user, '用户创建成功'), 201)
     } catch (error) {
-      const message = error instanceof Error ? error.message : 'Bad request'
+      const message = error instanceof Error ? error.message : '请求无效'
       return c.json(errorResponse(message), 400)
     }
   }
@@ -154,7 +154,7 @@ userRoutes.openapi(
     const user = await userService.findById(payload.sub)
     
     if (!user) {
-      return c.json(errorResponse('User not found'), 404)
+      return c.json(errorResponse('用户未找到'), 404)
     }
     
     return c.json(successResponse(user))
@@ -190,7 +190,7 @@ userRoutes.openapi(
     const user = await userService.findById(id)
     
     if (!user) {
-      return c.json(errorResponse('User not found'), 404)
+      return c.json(errorResponse('用户未找到'), 404)
     }
     
     return c.json(successResponse(user))
@@ -240,9 +240,9 @@ userRoutes.openapi(
     const user = await userService.update(id, data)
     
     if (!user) {
-      return c.json(errorResponse('User not found'), 404)
+      return c.json(errorResponse('用户未找到'), 404)
     }
     
-    return c.json(successResponse(user, 'User updated successfully'))
+    return c.json(successResponse(user, '用户更新成功'))
   }
 )

@@ -64,7 +64,7 @@ export const childService = {
     const createdChild = await this.findById(newChildId, userId)
 
     if (!createdChild) {
-      throw new Error('Failed to load created child')
+      throw new Error('加载创建的孩子失败')
     }
 
     return createdChild

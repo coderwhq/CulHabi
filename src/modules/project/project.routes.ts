@@ -56,10 +56,10 @@ projectRoutes.openapi(
     const data = c.req.valid('json')
     try {
       const project = await projectService.create(data)
-      if (!project) throw new Error('Failed to create project')
-      return c.json(successResponse(project, 'Project created'), 201)
+      if (!project) throw new Error('创建项目失败')
+      return c.json(successResponse(project, '项目创建成功'), 201)
     } catch (error) {
-      const message = error instanceof Error ? error.message : 'Failed to create project'
+      const message = error instanceof Error ? error.message : '创建项目失败'
       return c.json(errorResponse(message), 400)
     }
   }
@@ -139,7 +139,7 @@ projectRoutes.openapi(
     const { id } = c.req.valid('param')
     const project = await projectService.findById(id)
     if (!project) {
-      return c.json(errorResponse('Project not found'), 404)
+      return c.json(errorResponse('项目未找到'), 404)
     }
     return c.json(successResponse(project))
   }
@@ -195,9 +195,9 @@ projectRoutes.openapi(
     const data = c.req.valid('json')
     const project = await projectService.update(id, data)
     if (!project) {
-      return c.json(errorResponse('Project not found'), 404)
+      return c.json(errorResponse('项目未找到'), 404)
     }
-    return c.json(successResponse(project, 'Project updated'))
+    return c.json(successResponse(project, '项目更新成功'))
   }
 )
 
@@ -255,14 +255,14 @@ projectRoutes.openapi(
     // Verify project exists
     const project = await projectService.findById(id)
     if (!project) {
-      return c.json(errorResponse('Project not found'), 404)
+      return c.json(errorResponse('项目未找到'), 404)
     }
 
     const task = await projectService.createTask(id, data)
     if (!task) {
-        return c.json(errorResponse('Failed to create task'), 400)
+        return c.json(errorResponse('创建任务失败'), 400)
     }
-    return c.json(successResponse(task, 'Task created'), 201)
+    return c.json(successResponse(task, '任务创建成功'), 201)
   }
 )
 
@@ -309,9 +309,9 @@ projectRoutes.openapi(
     
     const task = await projectService.updateTask(taskId, data)
     if (!task) {
-      return c.json(errorResponse('Task not found'), 404)
+      return c.json(errorResponse('任务未找到'), 404)
     }
-    return c.json(successResponse(task, 'Task updated'))
+    return c.json(successResponse(task, '任务更新成功'))
   }
 )
 
@@ -340,6 +340,6 @@ projectRoutes.openapi(
   async (c) => {
     const { taskId } = c.req.valid('param')
     const result = await projectService.deleteTask(taskId)
-    return c.json(successResponse(result, 'Task deleted'))
+    return c.json(successResponse(result, '任务删除成功'))
   }
 )

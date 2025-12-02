@@ -27,8 +27,8 @@ export const ProjectSchema = z.object({
 })
 
 export const CreateProjectSchema = z.object({
-  workspaceId: z.string().min(1, 'Workspace ID is required'),
-  title: z.string().min(1, 'Title is required'),
+  workspaceId: z.string().min(1, '工作区ID不能为空'),
+  title: z.string().min(1, '标题不能为空'),
   description: z.string().optional(),
   category: ProjectCategoryEnum.optional(),
   startDate: z.coerce.date(),
@@ -62,7 +62,7 @@ export const TaskSchema = z.object({
 })
 
 export const CreateTaskSchema = z.object({
-  title: z.string().min(1, 'Title is required'),
+  title: z.string().min(1, '标题不能为空'),
   description: z.string().optional(),
   points: z.number().int().min(0).default(0),
   dueTime: z.string().datetime().optional(), // Expecting ISO string

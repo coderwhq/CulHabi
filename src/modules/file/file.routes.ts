@@ -57,14 +57,14 @@ fileRoutes.openapi(
     const file = body.file
 
     if (!(file instanceof File)) {
-      return c.json(errorResponse('File is required'), 400)
+      return c.json(errorResponse('必须上传文件'), 400)
     }
 
     try {
       const result = await fileService.upload(file)
-      return c.json(successResponse(result, 'File uploaded successfully'), 201)
+      return c.json(successResponse(result, '文件上传成功'), 201)
     } catch (error) {
-      const message = error instanceof Error ? error.message : 'Upload failed'
+      const message = error instanceof Error ? error.message : '上传失败'
       return c.json(errorResponse(message), 400)
     }
   }
@@ -109,7 +109,7 @@ fileRoutes.openapi(
     const file = await fileService.findById(id)
 
     if (!file) {
-      return c.json(errorResponse('File not found'), 404)
+      return c.json(errorResponse('文件未找到'), 404)
     }
 
     return c.json(successResponse(file))

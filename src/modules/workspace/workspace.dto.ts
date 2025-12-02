@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { WORKSPACE_STATUS_ENUM } from '../../db/schema.js'
+import { ProjectWithTasksSchema } from '../project/project.dto.js'
 
 export const WorkspaceStatusEnum = z.enum(WORKSPACE_STATUS_ENUM)
 
@@ -14,6 +15,10 @@ export const WorkspaceSchema = z.object({
   updatedAt: z.date(),
 })
 
+export const WorkspaceWithProjectsSchema = WorkspaceSchema.extend({
+  projects: z.array(ProjectWithTasksSchema).default([]),
+})
+
 export const CreateWorkspaceSchema = z.object({
   name: z.string().min(1, '名称不能为空'),
   description: z.string().optional(),
@@ -21,4 +26,5 @@ export const CreateWorkspaceSchema = z.object({
 })
 
 export type WorkspaceDto = z.infer<typeof WorkspaceSchema>
+export type WorkspaceWithProjectsDto = z.infer<typeof WorkspaceWithProjectsSchema>
 export type CreateWorkspaceDto = z.infer<typeof CreateWorkspaceSchema>

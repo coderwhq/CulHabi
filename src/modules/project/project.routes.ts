@@ -2,7 +2,6 @@ import { OpenAPIHono, createRoute, z } from '@hono/zod-openapi'
 import { projectService } from './project.service.js'
 import {
   CreateProjectSchema,
-  ProjectSchema,
   ProjectWithTasksSchema,
   UpdateProjectSchema,
   CreateTaskSchema,
@@ -83,7 +82,7 @@ projectRoutes.openapi(
         description: 'List projects',
         content: {
           'application/json': {
-            schema: PaginatedResponseSchema(ProjectSchema),
+            schema: PaginatedResponseSchema(ProjectWithTasksSchema),
           },
         },
       },

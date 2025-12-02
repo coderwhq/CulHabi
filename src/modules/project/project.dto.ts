@@ -85,7 +85,7 @@ export const ProjectWithTasksSchema = ProjectSchema.extend({
   tasks: z.array(TaskSchema).default([]),
 })
 
-export type ProjectDto = z.infer<typeof ProjectSchema>
+export type ProjectDto = z.infer<typeof ProjectWithTasksSchema>
 export type CreateProjectDto = z.infer<typeof CreateProjectSchema>
 export type UpdateProjectDto = z.infer<typeof UpdateProjectSchema>
 

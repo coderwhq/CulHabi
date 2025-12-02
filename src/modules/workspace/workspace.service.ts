@@ -3,9 +3,9 @@ import { and, eq } from 'drizzle-orm'
 import { mkdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import { db } from '../../db/client.js'
-import { Workspace, ParentChild } from '../../db/schema.js'
+import { Workspace, ParentChild, Project, Task } from '../../db/schema.js'
 import { getWorkspaceBaseDir } from '../../lib/workspace-config.js'
-import type { CreateWorkspaceDto, WorkspaceDto } from './workspace.dto.js'
+import type { CreateWorkspaceDto, WorkspaceDto, WorkspaceWithProjectsDto } from './workspace.dto.js'
 
 export const workspaceService = {
   async create(data: CreateWorkspaceDto, userId: string): Promise<WorkspaceDto> {
@@ -53,5 +53,33 @@ export const workspaceService = {
     }
 
     return workspace
+  },
+
+  async findByChildId(childId: string): Promise<WorkspaceWithProjectsDto | null> {
+    const workspace = await db.query.Workspace.findFirst({
+      where: eq(Workspace.childId, childId),
+      with: {
+        projects: {
+          with: {
+            tasks: true,
+          },
+        },
+      },
+    })
+
+    if (!workspace) return null
+
+    return {
+      ...workspace,
+      projects: workspace.projects.map(project => ({
+        ...project,
+        tasks: project.tasks.map(task => ({
+          ...task,
+          createdAt: task.createdAt,
+          updatedAt: task.updatedAt,
+          completedAt: task.completedAt,
+        })),
+      })),
+    }
   },
 }

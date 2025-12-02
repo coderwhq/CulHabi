@@ -57,6 +57,11 @@ export const projectService = {
       orderBy: [desc(Project.createdAt)],
       limit,
       offset,
+      with: {
+        tasks: {
+          orderBy: [asc(Task.sortOrder), asc(Task.createdAt)],
+        },
+      },
     })
 
     const totalResult = await db.select({ count: count() })
@@ -65,7 +70,18 @@ export const projectService = {
     
     const total = totalResult[0].count
 
-    return { list, total }
+    return { 
+      list: list.map(project => ({
+        ...project,
+        tasks: project.tasks.map(task => ({
+          ...task,
+          createdAt: task.createdAt,
+          updatedAt: task.updatedAt,
+          completedAt: task.completedAt,
+        })),
+      })), 
+      total 
+    }
   },
 
   async findById(id: string): Promise<ProjectWithTasksDto | null> {

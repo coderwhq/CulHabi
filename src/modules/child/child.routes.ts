@@ -203,3 +203,51 @@ childRoutes.openapi(
     return c.json(successResponse(child, 'Child updated'))
   }
 )
+
+childRoutes.openapi(
+  createRoute({
+    method: 'delete',
+    path: '/{id}',
+    tags: ['Child'],
+    security: [
+      {
+        Bearer: [],
+      },
+    ],
+    request: {
+      params: z.object({
+        id: z.string(),
+      }),
+    },
+    responses: {
+      200: {
+        description: 'Child deleted',
+        content: {
+          'application/json': {
+            schema: ResponseSchema(z.object({ success: z.boolean() })),
+          },
+        },
+      },
+      404: {
+        description: 'Child not found or access denied',
+        content: {
+          'application/json': {
+            schema: ResponseSchema(z.object({})),
+          },
+        },
+      },
+    },
+  }),
+  async (c) => {
+    const payload = c.get('jwtPayload')
+    const { id } = c.req.valid('param')
+
+    const success = await childService.delete(id, payload.sub)
+
+    if (!success) {
+      return c.json(errorResponse('Child not found or access denied'), 404)
+    }
+
+    return c.json(successResponse({ success: true }, 'Child deleted'))
+  }
+)

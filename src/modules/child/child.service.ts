@@ -135,4 +135,12 @@ export const childService = {
 
     return this.findById(childId, parentId)
   },
+
+  async delete(childId: string, parentId: string): Promise<boolean> {
+    const isParent = await hasParentLink(childId, parentId)
+    if (!isParent) return false
+
+    await db.delete(Child).where(eq(Child.id, childId))
+    return true
+  },
 }

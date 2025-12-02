@@ -5,7 +5,7 @@
     <!-- User Card - Sticker Style -->
     <view class="user-card-container">
       <view class="user-card">
-        <view class="user-info">
+        <view class="user-info" bindtap="onTapLogin">
           <view class="avatar-container">
             <image 
               class="avatar" 

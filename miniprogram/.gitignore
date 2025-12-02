@@ -1,1 +1,4 @@
 culhabi-miniprogram/
+node_modules/
+miniprogram_npm/
+dist/

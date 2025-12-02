@@ -1,5 +1,5 @@
-const request = require('../../api/request');
 const app = getApp();
+import request from '~/api/request';
 
 Page({
   data: {
@@ -25,27 +25,36 @@ Page({
   async fetchUserProfile() {
     try {
       const res = await request('/user/me', 'GET');
-      if (res.data.success) {
-        this.setData({
-          user: res.data.data
-        });
-      }
+      wx.showToast({
+        title: res.data.message,
+        icon: 'success'
+      });
+      this.setData({
+        user: res.data.data
+      }); 
     } catch (err) {
-      console.error('Failed to fetch user profile', err);
-      // If unauthorized, maybe redirect to login? For now just log.
+      wx.showToast({
+        title: err.data.message,
+        icon: 'error'
+      });
     }
   },
 
   async fetchChildren() {
     try {
       const res = await request('/child', 'GET');
-      if (res.data.success) {
-        this.setData({
-          children: res.data.data.list || []
-        });
-      }
+      wx.showToast({
+        title: res.data.message,
+        icon: 'success'
+      });
+      this.setData({
+        children: res.data.data.list || []
+      });
     } catch (err) {
-      console.error('Failed to fetch children', err);
+      wx.showToast({
+        title: err.data.message,
+        icon: 'error'
+      });
     }
   },
 
@@ -86,6 +95,14 @@ Page({
       title: '添加孩子',
       icon: 'none'
     });
+  },
+
+  onTapLogin() {
+    if (!this.data.user) {
+      wx.navigateTo({
+        url: '/pages/login/index'
+      });
+    }
   },
 
 })

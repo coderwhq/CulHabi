@@ -1,7 +1,6 @@
-const config = require('../config');
+import config from '~/config';
 
 const { baseUrl } = config;
-
 function request(url, method = 'GET', data = {}) {
   const header = {
     'content-type': 'application/json',
@@ -13,42 +12,29 @@ function request(url, method = 'GET', data = {}) {
     header.Authorization = `Bearer ${tokenString}`;
   }
   return new Promise((resolve, reject) => {
-    // 确保 URL 构建正确，避免双斜杠
-    const fullUrl = baseUrl.endsWith('/') && url.startsWith('/') 
-      ? baseUrl + url.substring(1) 
-      : baseUrl + url;
-    
     wx.request({
-      url: fullUrl,
+      url: baseUrl + url,
       method,
       data,
       dataType: 'json', // 微信官方文档中介绍会对数据进行一次JSON.parse
       header,
       success(res) {
-        console.log('API请求响应:', {
-            url: fullUrl,
-            method: method,
-            statusCode: res.statusCode,
-            data: res.data
-        });
-        // wx.request的特性，只要有响应就会走success回调
-        if (res.data.success) {
-            resolve(res);
+        console.log(res)
+        // HTTP状态码为200才视为成功
+        if (res.statusCode === 200) {
+          resolve(res);
         } else {
-            console.error('API请求失败:', {
-                url: fullUrl,
-                method: method,
-                statusCode: res.statusCode,
-                error: res.data
-            });
-            reject(res);
+          // wx.request的特性，只要有响应就会走success回调，所以在这里判断状态，非200的均视为请求失败
+          reject(res);
         }
       },
       fail(err) {
+        // 断网、服务器挂了都会fail回调，直接reject即可
         reject(err);
       },
     });
   });
 }
 
-module.exports = request;
+// 导出请求和服务地址
+export default request;

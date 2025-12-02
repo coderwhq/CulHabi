@@ -1,0 +1,8 @@
+<view class="home-navbar">
+  <t-navbar title="{{ titleText }}">
+    <view slot="left">
+      <view class="home-navbar__left">
+      </view>
+    </view>
+  </t-navbar>
+</view>

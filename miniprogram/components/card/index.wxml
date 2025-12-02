@@ -1,0 +1,6 @@
+<view class="home-card">
+  <view class="home-card__info">
+    <view class="home-card__tag-group">
+    </view>
+  </view>
+</view>

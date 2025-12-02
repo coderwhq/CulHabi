@@ -1,0 +1,32 @@
+<view class="container">
+  <view class="header">
+    <text class="title">{{isLogin ? '欢迎回来' : '创建账号'}}</text>
+    <text class="subtitle">{{isLogin ? '登录您的 CulHabi 账号' : '加入 CulHabi，开启习惯养成之旅'}}</text>
+  </view>
+
+  <view class="form-card">
+    <block wx:if="{{!isLogin}}">
+      <view class="input-group">
+        <text class="label">昵称</text>
+        <input class="input" type="text" placeholder="请输入您的昵称" model:value="{{name}}" />
+      </view>
+    </block>
+
+    <view class="input-group">
+      <text class="label">手机号</text>
+      <input class="input" type="number" placeholder="请输入手机号" model:value="{{phone}}" />
+    </view>
+    
+    <view class="input-group">
+      <text class="label">密码</text>
+      <input class="input" type="password" placeholder="{{isLogin ? '请输入密码' : '设置登录密码 (至少6位)'}}" model:value="{{password}}" />
+    </view>
+
+    <button class="submit-btn" bindtap="handleSubmit">{{isLogin ? '登录' : '注册'}}</button>
+    
+    <view class="footer-links">
+      <text class="link-text">{{isLogin ? '还没有账号？' : '已有账号？'}}</text>
+      <text class="link-btn" bindtap="toggleMode">{{isLogin ? '立即注册' : '立即登录'}}</text>
+    </view>
+  </view>
+</view>

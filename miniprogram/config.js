@@ -1,4 +1,4 @@
-module.exports = {
-  baseUrl: "http://localhost:3000",
-  wsUrl: "ws://localhost:3000",
+export default {
+  baseUrl: "http://127.0.0.1:3000",
+  wsUrl: "ws://127.0.0.1:3000"
 };

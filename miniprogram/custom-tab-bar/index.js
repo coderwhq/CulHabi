@@ -9,7 +9,7 @@ Component({
         value: 'home',
         label: '首页',
         icon: 'home',
-        url: '/pages/index/index'
+        url: '/pages/home/index'
       },
       {
         value: 'my',

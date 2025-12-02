@@ -3,6 +3,7 @@ import { and, eq, count } from 'drizzle-orm'
 import { db } from '../../db/client.js'
 import { Child, ParentChild } from '../../db/schema.js'
 import type { ChildWithParentsDto, CreateChildDto, UpdateChildDto } from './child.dto.js'
+import { workspaceService } from '../workspace/workspace.service.js'
 
 const childWithParents = {
   parents: {
@@ -60,6 +61,14 @@ export const childService = {
         childId: newChildId,
         ...(data.relationshipType ? { relationshipType: data.relationshipType } : {}),
       }).run()
+    })
+
+    await workspaceService.create({
+      name: `${data.name}的空间`,
+      description: `${data.name}会在这个空间内学习和成长`,
+      childId: newChildId,
+    }, userId).then(() => {}).catch((err) => {
+      throw new Error(err.message || '创建孩子的工作区失败')
     })
 
     const createdChild = await this.findById(newChildId, userId)

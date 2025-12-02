@@ -28,6 +28,7 @@ Page({
       this.setData({
         user: res.data.data
       }); 
+      app.globalData.userInfo = res.data.data
     } catch (err) {
       wx.showToast({
         title: err.data.message,
@@ -42,6 +43,7 @@ Page({
       this.setData({
         children: res.data.data.list || []
       });
+      app.globalData.children = res.data.data.list || []
     } catch (err) {
       wx.showToast({
         title: err.data.message,
@@ -63,6 +65,8 @@ Page({
             user: null,
             children: []
           });
+          app.globalData.userInfo = null
+          app.globalData.children = []
           // Redirect to login page or index
           // wx.reLaunch({ url: '/pages/index/index' });
           // For now, maybe just show a toast

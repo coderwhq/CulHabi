@@ -1,17 +1,6 @@
 <!--index.wxml-->
 <scroll-view class="scrollarea" scroll-y type="list">
   <view class="container">
-    <!-- Header & Title -->
-    <view class="header">
-      <view class="title-container">
-        <text class="title">我的</text>
-        <text class="title">个人中心</text>
-      </view>
-      <view class="settings-icon">
-        <!-- Simple Settings Icon Representation -->
-        <view class="icon-placeholder">⚙️</view>
-      </view>
-    </view>
     
     <!-- User Card - Sticker Style -->
     <view class="user-card-container">
@@ -25,8 +14,7 @@
             ></image>
             <view class="badge">超级家长</view>
           </view>
-          <text class="user-name">{{user.name || '游客'}}</text>
-          <text class="join-date">加入于 2024年9月</text>
+          <text class="user-name">{{user.name || '点击登录'}}</text>
         </view>
         
         <!-- Decorative elements -->

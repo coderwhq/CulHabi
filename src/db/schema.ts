@@ -50,6 +50,7 @@ export const Child = sqliteTable('child', {
   gender: text('gender', { enum: GENDER_ENUM })
     .notNull()
     .default('PREFER_NOT_TO_SAY'),
+  profile: text('profile'),
   createdAt: integer('created_at', { mode: 'timestamp' })
     .notNull()
     .default(sql`(unixepoch())`),

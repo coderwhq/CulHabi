@@ -17,6 +17,7 @@ export const ChildSchema = z.object({
   name: z.string(),
   birthDate: z.date().nullable(),
   gender: GenderEnum,
+  profile: z.string().nullable(),
   createdAt: z.date(),
   updatedAt: z.date(),
 })
@@ -30,12 +31,14 @@ export const CreateChildSchema = z.object({
   birthDate: z.coerce.date().optional(),
   gender: GenderEnum,
   relationshipType: RelationshipTypeEnum.optional(),
+  profile: z.string().nullable().optional(),
 })
 
 export const UpdateChildSchema = z.object({
   name: z.string().min(1).optional(),
   birthDate: z.coerce.date().optional(),
   gender: GenderEnum.optional(),
+  profile: z.string().nullable().optional(),
 })
 
 export const AddParentSchema = z.object({

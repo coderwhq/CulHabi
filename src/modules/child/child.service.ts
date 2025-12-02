@@ -52,6 +52,7 @@ export const childService = {
         name: data.name,
         birthDate: data.birthDate ?? null,
         gender: data.gender,
+        profile: data.profile,
       }).run()
 
       tx.insert(ParentChild).values({
@@ -119,6 +120,10 @@ export const childService = {
 
     if (data.gender !== undefined) {
       updateData.gender = data.gender
+    }
+
+    if (data.profile !== undefined) {
+      updateData.profile = data.profile
     }
 
     if (data.birthDate !== undefined) {

@@ -1,6 +1,6 @@
 // index.js
 const defaultAvatarUrl = 'https://mmbiz.qpic.cn/mmbiz/icTdbqWNOwNRna42FI242Lcia07jQodd2FJGIYQfG0LAJGFxM4FbnQP6yfMxBgJ0F3YRqJCJ1aPAK2dQagdusBZg/0'
-
+const request = require('../../api/request');
 Page({
   data: {
     motto: 'Hello World',
@@ -11,6 +11,13 @@ Page({
     hasUserInfo: false,
     canIUseGetUserProfile: wx.canIUse('getUserProfile'),
     canIUseNicknameComp: wx.canIUse('input.type.nickname'),
+  },
+  onLoad(){
+    request('/health', 'GET').then(res => {
+      console.log('后端健康检查通过:', res.data);
+    }).catch(err => {
+      console.error('后端健康检查失败:', err);
+    });
   },
   bindViewTap() {
     wx.navigateTo({

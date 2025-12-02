@@ -1,4 +1,79 @@
 <!--index.wxml-->
 <scroll-view class="scrollarea" scroll-y type="list">
+  <view class="container">
+    <!-- Header & Title -->
+    <view class="header">
+      <view class="title-container">
+        <text class="title">我的</text>
+        <text class="title">个人中心</text>
+      </view>
+      <view class="settings-icon">
+        <!-- Simple Settings Icon Representation -->
+        <view class="icon-placeholder">⚙️</view>
+      </view>
+    </view>
+    
+    <!-- User Card - Sticker Style -->
+    <view class="user-card-container">
+      <view class="user-card">
+        <view class="user-info">
+          <view class="avatar-container">
+            <image 
+              class="avatar" 
+              src="{{user.avatar || 'https://mmbiz.qpic.cn/mmbiz/icTdbqWNOwNRna42FI242Lcia07jQodd2FJGIYQfG0LAJGFxM4FbnQP6yfMxBgJ0F3YRqJCJ1aPAK2dQagdusBZg/0'}}" 
+              mode="aspectFill"
+            ></image>
+            <view class="badge">超级家长</view>
+          </view>
+          <text class="user-name">{{user.name || '游客'}}</text>
+          <text class="join-date">加入于 2024年9月</text>
+        </view>
+        
+        <!-- Decorative elements -->
+        <view class="deco-circle-top"></view>
+        <view class="deco-circle-bottom"></view>
+      </view>
+      
+      <!-- Background Card Effect -->
+      <view class="card-bg-effect"></view>
+    </view>
 
+    <!-- My Family Section -->
+    <view class="family-section">
+      <view class="section-header">
+        <text class="section-title">我的家庭</text>
+        <view class="manage-btn" bindtap="onManageFamily">管理</view>
+      </view>
+      <scroll-view class="family-list" scroll-x enable-flex>
+        <block wx:for="{{children}}" wx:key="id">
+          <view class="family-item">
+            <view class="child-avatar-container">
+              <image class="child-avatar" src="{{item.avatar || 'https://mmbiz.qpic.cn/mmbiz/icTdbqWNOwNRna42FI242Lcia07jQodd2FJGIYQfG0LAJGFxM4FbnQP6yfMxBgJ0F3YRqJCJ1aPAK2dQagdusBZg/0'}}" mode="aspectFill"></image>
+            </view>
+            <text class="child-name">{{item.name}}</text>
+          </view>
+        </block>
+        
+        <!-- Add Child Button -->
+        <view class="family-item" bindtap="onAddChild">
+          <view class="add-btn">
+            <text class="add-icon">+</text>
+          </view>
+          <text class="add-text">添加</text>
+        </view>
+      </scroll-view>
+    </view>
+
+
+
+    <!-- Logout Button -->
+    <button class="logout-btn" bindtap="handleLogout">
+      <text>退出登录</text>
+    </button>
+
+    <view class="version-info">
+      CulHabi 版本 1.0.2
+    </view>
+
+  </view>
 </scroll-view>

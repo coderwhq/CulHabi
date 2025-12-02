@@ -1,5 +1,10 @@
 {
-  "pages": ["pages/home/index", "pages/my/index", "pages/login/index"],
+  "pages": [
+    "pages/home/index",
+    "pages/my/index",
+    "pages/login/index",
+    "pages/child-add/index"
+  ],
   "usingComponents": {
     "t-toast": "tdesign-miniprogram/toast/toast"
   },

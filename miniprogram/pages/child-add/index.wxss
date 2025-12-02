@@ -1,0 +1,129 @@
+page {
+  min-height: 100vh;
+  background: var(--brand-light);
+}
+
+.add-page {
+  min-height: 100vh;
+  padding: 28px 20px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  box-sizing: border-box;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.title {
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--brand-dark);
+}
+
+.subtitle {
+  font-size: 14px;
+  color: var(--gray-400);
+}
+
+.form-card {
+  background: var(--brand-card);
+  border-radius: 28px;
+  padding: 22px;
+  border: 1px solid var(--gray-100);
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.05);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.label {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--brand-dark);
+}
+
+.input {
+  width: 100%;
+  background: var(--gray-50);
+  border: 1px solid var(--gray-100);
+  border-radius: 16px;
+  padding: 0 14px;
+  height: 48px;
+  font-size: 16px;
+  line-height: 48px;
+  box-sizing: border-box;
+}
+
+.picker-field {
+  background: var(--gray-50);
+  border: 1px solid var(--gray-100);
+  border-radius: 16px;
+  padding: 12px 14px;
+}
+
+.picker-text {
+  font-size: 16px;
+  color: var(--brand-dark);
+}
+
+.chip-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.textarea {
+  width: 100%;
+  min-height: 120px;
+  padding: 12px 14px;
+  background: var(--gray-50);
+  border: 1px solid var(--gray-100);
+  border-radius: 16px;
+  font-size: 16px;
+  line-height: 1.6;
+  box-sizing: border-box;
+}
+
+.helper-text {
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--gray-400);
+  line-height: 1.5;
+}
+
+.chip {
+  padding: 10px 14px;
+  border-radius: 9999px;
+  background: var(--gray-50);
+  border: 1px solid var(--gray-100);
+  color: var(--brand-dark);
+  font-size: 14px;
+}
+
+.chip-active {
+  background: rgba(242, 232, 109, 0.25);
+  border-color: var(--brand-yellow);
+  color: var(--brand-dark);
+}
+
+.submit-btn {
+  width: 100% !important;
+  background: var(--brand-yellow);
+  color: var(--brand-dark);
+  font-weight: 800;
+  font-size: 16px;
+  border-radius: 9999px;
+  padding: 14px;
+  box-shadow: 0 6px 12px rgba(242, 232, 109, 0.35);
+}

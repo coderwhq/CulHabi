@@ -34,7 +34,7 @@
       </view>
       <scroll-view class="family-list" scroll-x enable-flex>
         <block wx:for="{{children}}" wx:key="id">
-          <view class="family-item">
+          <view class="family-item" bindtap="onChildTap" data-id="{{item.id}}">
             <view class="child-avatar-container">
               <image class="child-avatar" src="{{item.avatar || 'https://mmbiz.qpic.cn/mmbiz/icTdbqWNOwNRna42FI242Lcia07jQodd2FJGIYQfG0LAJGFxM4FbnQP6yfMxBgJ0F3YRqJCJ1aPAK2dQagdusBZg/0'}}" mode="aspectFill"></image>
             </view>

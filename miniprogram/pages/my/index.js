@@ -25,10 +25,6 @@ Page({
   async fetchUserProfile() {
     try {
       const res = await request('/user/me', 'GET');
-      wx.showToast({
-        title: res.data.message,
-        icon: 'success'
-      });
       this.setData({
         user: res.data.data
       }); 
@@ -43,10 +39,6 @@ Page({
   async fetchChildren() {
     try {
       const res = await request('/child', 'GET');
-      wx.showToast({
-        title: res.data.message,
-        icon: 'success'
-      });
       this.setData({
         children: res.data.data.list || []
       });
@@ -91,10 +83,13 @@ Page({
   },
 
   onAddChild() {
-    wx.showToast({
-      title: '添加孩子',
-      icon: 'none'
-    });
+    wx.navigateTo({ url: '/pages/child-add/index' });
+  },
+
+  onChildTap(e) {
+    const childId = e.currentTarget.dataset.id
+    if (!childId) return
+    wx.navigateTo({ url: `/pages/child-add/index?id=${childId}` })
   },
 
   onTapLogin() {

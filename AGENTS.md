@@ -100,6 +100,7 @@
 ## Miniprogram UI 设计规范文档
 
 本章节描述了 CulHabi 小程序端的ui设计语言、风格指南及常用配色方案。
+小程序集成了 TDesign MiniProgram 库，可以使用context7去查看这个框架的使用方法。也集成了Less的css语法。
 
 ### 1. 设计理念 (Design Philosophy)
 

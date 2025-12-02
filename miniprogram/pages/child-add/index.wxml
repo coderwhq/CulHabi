@@ -1,0 +1,67 @@
+<view class="add-page">
+  <view class="header">
+    <text class="title">{{isEdit ? '编辑孩子' : '添加孩子'}}</text>
+    <text class="subtitle">{{isEdit ? '更新孩子信息' : '完善孩子信息，写的越准确、详细AI的建议就越准确哦'}}</text>
+  </view>
+
+  <view class="form-card">
+    <view class="form-group">
+      <text class="label">姓名</text>
+      <input class="input" placeholder="请输入孩子姓名" value="{{name}}" bindinput="onNameInput" />
+    </view>
+
+    <view class="form-group">
+      <text class="label">生日</text>
+      <picker mode="date" value="{{birthDate}}" bindchange="onDateChange">
+        <view class="picker-field">
+          <text class="picker-text">{{birthDate || '选择生日（可选）'}}</text>
+        </view>
+      </picker>
+    </view>
+
+    <view class="form-group">
+      <text class="label">性别</text>
+      <view class="chip-group">
+        <view
+          wx:for="{{genderOptions}}"
+          wx:key="value"
+          class="chip {{gender === item.value ? 'chip-active' : ''}}"
+          data-value="{{item.value}}"
+          bindtap="onGenderTap"
+        >
+          {{item.label}}
+        </view>
+      </view>
+    </view>
+
+    <view class="form-group">
+      <text class="label">孩子简介</text>
+      <textarea
+        class="textarea"
+        placeholder="推荐填写简介，并尽可能详细的描述孩子的性格、兴趣或习惯，描述的越清楚AI建议越准确哦！"
+        value="{{profile}}"
+        maxlength="-1"
+        auto-height="false"
+        bindinput="onProfileInput"
+      />
+      <text class="helper-text">推荐填写简介，并尽可能详细的描述孩子的性格、兴趣或习惯，描述的越清楚AI建议越准确哦！</text>
+    </view>
+
+    <view class="form-group" wx:if="{{!isEdit}}">
+      <text class="label">与孩子关系</text>
+      <view class="chip-group">
+        <view
+          wx:for="{{relationshipOptions}}"
+          wx:key="value"
+          class="chip {{relationshipType === item.value ? 'chip-active' : ''}}"
+          data-value="{{item.value}}"
+          bindtap="onRelationshipTap"
+        >
+          {{item.label}}
+        </view>
+      </view>
+    </view>
+
+    <button class="submit-btn" loading="{{submitting}}" disabled="{{submitting}}" bindtap="onSubmit">{{isEdit ? '保存修改' : '保存'}}</button>
+  </view>
+</view>

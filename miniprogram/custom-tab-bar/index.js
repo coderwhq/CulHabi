@@ -12,13 +12,18 @@ Component({
         url: '/pages/home/index'
       },
       {
+        value: 'chat',
+        label: '消息',
+        icon: 'chat',
+        url: '/pages/chat/index'
+      },
+      {
         value: 'my',
         label: '我的',
-        icon: 'user',
+        icon: 'user-circle',
         url: '/pages/my/index'
-      },
-    ],
-    showReviewTab: false, // 是否显示审核标签页
+      }
+    ]
   },
   methods: {
     switchTab(e) {

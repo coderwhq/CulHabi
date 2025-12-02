@@ -1,0 +1,4 @@
+<!--index.wxml-->
+<view class="input-group">
+    测试
+</view>

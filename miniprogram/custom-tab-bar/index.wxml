@@ -2,7 +2,7 @@
   <view class="tab-bar-border"></view>
   <view wx:for="{{list}}" wx:key="index" class="tab-bar-item" data-path="{{item.url}}" data-value="{{item.value}}" bindtap="switchTab">
     <view class="tab-icon {{value === item.value ? 'active' : ''}}">
-      <view class="icon-shape {{item.icon}}"></view>
+      <t-icon name="{{item.icon}}" size="22" color="{{value === item.value ? '#1F2937' : '#9CA3AF'}}" />
     </view>
     <view class="tab-text {{value === item.value ? 'active' : ''}}">{{item.label}}</view>
   </view>

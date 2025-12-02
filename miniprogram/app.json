@@ -3,10 +3,12 @@
     "pages/home/index",
     "pages/my/index",
     "pages/login/index",
-    "pages/child-add/index"
+    "pages/child-add/index",
+    "pages/chat/index"
   ],
   "usingComponents": {
-    "t-toast": "tdesign-miniprogram/toast/toast"
+    "t-toast": "tdesign-miniprogram/toast/toast",
+    "t-icon": "tdesign-miniprogram/icon/icon"
   },
   "window": {
     "backgroundTextStyle": "light",
@@ -18,12 +20,13 @@
     "custom": true,
     "list": [
       {
-        "pagePath": "pages/home/index",
-        "text": "首页"
+        "pagePath": "pages/home/index"
       },
       {
-        "pagePath": "pages/my/index",
-        "text": "我的"
+        "pagePath": "pages/chat/index"
+      },
+      {
+        "pagePath": "pages/my/index"
       }
     ]
   },

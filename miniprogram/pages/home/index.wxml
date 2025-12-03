@@ -33,21 +33,9 @@
             <text class="points-value">{{childPoints || 0}}</text>
             <text class="points-label">POINTS</text>
           </view>
-        </view>
-
-        <view class="stats-card">
-          <view class="stats-text">
-            <text class="stats-label">Daily Progress</text>
-            <view class="stats-count">
-              <text class="stats-done">{{completedTasks}}</text>
-              <text class="stats-total">/ {{tasks.length}}</text>
-            </view>
-          </view>
-          <view class="stats-ring">
-            <view class="ring">
-              <view class="ring-bg"></view>
-              <view class="ring-fill" style="--progress: {{tasks.length > 0 ? completedTasks / tasks.length : 0}};"></view>
-            </view>
+          <view class="progress-sticker">
+            <text class="progress-label">今日进度</text>
+            <text class="progress-value">{{completedTasks}}/{{tasks.length}}</text>
           </view>
         </view>
 

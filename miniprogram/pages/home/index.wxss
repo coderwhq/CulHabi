@@ -216,71 +216,36 @@
   margin-top: 4rpx;
 }
 
-.stats-card {
+.progress-sticker {
+  position: absolute;
+  right: 20rpx;
+  top: 190rpx;
+  width: 130rpx;
+  height: 130rpx;
   background: #fff;
-  border: 1px solid var(--gray-100);
-  box-sizing: border-box;
-  border-radius: 28rpx;
-  padding: 28rpx;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  box-shadow: 0 10rpx 24rpx rgba(0, 0, 0, 0.04);
-  width: 100%;
-}
-
-.stats-text {
+  border: 4rpx solid var(--gray-100);
+  border-radius: 50%;
   display: flex;
   flex-direction: column;
-  gap: 8rpx;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 10rpx 20rpx rgba(0, 0, 0, 0.05);
+  transform: rotate(-8deg);
+  z-index: 9;
 }
 
-.stats-label {
+.progress-label {
+  font-size: 18rpx;
   color: var(--gray-400);
-  font-size: 24rpx;
-  font-weight: 600;
-}
-
-.stats-count {
-  display: flex;
-  align-items: baseline;
-  gap: 6rpx;
-}
-
-.stats-done {
-  font-size: 44rpx;
   font-weight: 800;
+  margin-bottom: 2rpx;
+}
+
+.progress-value {
+  font-size: 32rpx;
+  font-weight: 900;
   color: var(--brand-dark);
-}
-
-.stats-total {
-  font-size: 28rpx;
-  color: var(--gray-400);
-}
-
-.stats-ring .ring {
-  position: relative;
-  width: 140rpx;
-  height: 140rpx;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-}
-
-.ring-bg,
-.ring-fill {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-}
-
-.ring-bg {
-  background: #f2f2f0;
-}
-
-.ring-fill {
-  background: conic-gradient(#cbf382 calc(var(--progress, 0) * 360deg), #f2f2f0 0deg);
-  mask: radial-gradient(circle at center, transparent 62%, #000 63%);
+  line-height: 1;
 }
 
 .section {

@@ -17,6 +17,7 @@
     "bcryptjs": "^3.0.3",
     "better-sqlite3": "^12.4.6",
     "bullmq": "^5.65.0",
+    "dayjs": "^1.11.19",
     "dotenv": "^17.2.3",
     "drizzle-orm": "^0.44.7",
     "hono": "^4.10.7",

@@ -48,7 +48,7 @@
 }
 
 .empty-card.small {
-  padding: 24rpx;
+  padding: 12rpx;
 }
 
 .empty-title {
@@ -290,6 +290,7 @@
   flex-direction: column;
   gap: 16rpx;
   box-sizing: border-box;
+  transition: box-shadow 0.25s ease, border-color 0.25s ease, background 0.25s ease;
 }
 
 .project-card.empty {
@@ -304,7 +305,13 @@
 }
 
 .project-card.tint-b {
-  background: #e8f5e9;
+  background: #fff;
+}
+
+.project-card.selected {
+  border-color: var(--brand-green);
+  box-shadow: 0 14rpx 32rpx rgba(163, 217, 119, 0.35);
+  background: linear-gradient(180deg, #f9fff5 0%, #ecffe0 100%);
 }
 
 .project-top {
@@ -357,6 +364,20 @@
   flex-direction: column;
   gap: 16rpx;
   width: 100%;
+}
+
+.tasks-area {
+  width: 100%;
+  min-height: 240rpx;
+  display: flex;
+  flex-direction: column;
+}
+
+.stable-empty {
+  min-height: 240rpx;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
 
 .task-card {

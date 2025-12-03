@@ -35,7 +35,7 @@
           </view>
           <view class="progress-sticker">
             <text class="progress-label">今日进度</text>
-            <text class="progress-value">{{completedTasks}}/{{tasks.length}}</text>
+            <text class="progress-value">{{todayCompletedTasks}}/{{todayTotalTasks}}</text>
           </view>
         </view>
 
@@ -49,7 +49,9 @@
               <view
                 wx:for="{{projects}}"
                 wx:key="id"
-                class="project-card {{index % 2 === 0 ? 'tint-a' : 'tint-b'}}"
+                class="project-card {{index % 2 === 0 ? 'tint-a' : 'tint-b'}} {{item.id === selectedProjectId ? 'selected' : ''}}"
+                bindtap="onProjectTap"
+                data-project-id="{{item.id}}"
               >
                 <view class="project-top">
                   <view class="project-icon">
@@ -71,28 +73,30 @@
           <view class="section-header">
             <text class="section-title">今天的任务</text>
           </view>
-          <view wx:if="{{!tasks.length}}" class="empty-card small">
-            <text class="empty-title">今天还没有任务</text>
-            <text class="empty-sub">添加项目或任务后会出现在这里</text>
-          </view>
-          <view class="tasks">
-            <view
-              wx:for="{{tasks}}"
-              wx:key="id"
-              class="task-card {{item.status === 'DONE' ? 'done' : ''}}"
-            >
-              <view class="task-left">
-                <view class="task-check {{item.status === 'DONE' ? 'checked' : ''}}">
-                  <t-icon wx:if="{{item.status === 'DONE'}}" name="check" size="12" />
+          <view class="tasks-area">
+            <view wx:if="{{!tasks.length}}" class="empty-card small stable-empty">
+              <text class="empty-title">今天还没有任务</text>
+              <text class="empty-sub">添加项目或任务后会出现在这里</text>
+            </view>
+            <view wx:else class="tasks">
+              <view
+                wx:for="{{tasks}}"
+                wx:key="id"
+                class="task-card {{item.status === 'DONE' ? 'done' : ''}}"
+              >
+                <view class="task-left">
+                  <view class="task-check {{item.status === 'DONE' ? 'checked' : ''}}">
+                    <t-icon wx:if="{{item.status === 'DONE'}}" name="check" size="12" />
+                  </view>
+                  <view>
+                    <text class="task-title {{item.status === 'DONE' ? 'line' : ''}}">{{item.title}}</text>
+                    <text wx:if="{{item.dueTime}}" class="task-sub">{{item.dueTime}}</text>
+                  </view>
                 </view>
-                <view>
-                  <text class="task-title {{item.status === 'DONE' ? 'line' : ''}}">{{item.title}}</text>
-                  <text wx:if="{{item.dueDateText}}" class="task-sub">{{item.dueDateText}}</text>
+                <view wx:if="{{item.status !== 'DONE'}}" class="task-points">
+                  <t-icon name="fire" size="14" class="task-fire" />
+                  <text class="task-points__val">{{item.points || 0}}</text>
                 </view>
-              </view>
-              <view wx:if="{{item.status !== 'DONE'}}" class="task-points">
-                <t-icon name="fire" size="14" class="task-fire" />
-                <text class="task-points__val">{{item.points || 0}}</text>
               </view>
             </view>
           </view>

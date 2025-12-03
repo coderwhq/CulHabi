@@ -1,5 +1,7 @@
 import request from '~/api/request'
 
+const dayjs = require('dayjs')
+
 const app = getApp()
 
 const deriveChildDisplayName = (child = {}) =>
@@ -20,6 +22,8 @@ const formatDateToDay = (value) => {
   return dateStr.substring(0, 10)
 }
 
+const allowedTaskStatuses = ['IN_PROGRESS', 'DONE']
+
 Page({
   data: {
     child: null,
@@ -28,7 +32,10 @@ Page({
     workspace: null,
     projects: [],
     tasks: [],
-    completedTasks: 0,
+    allTasks: [],
+    selectedProjectId: '',
+    todayTotalTasks: 0,
+    todayCompletedTasks: 0,
     loading: false,
     error: '',
   },
@@ -82,6 +89,10 @@ Page({
         workspace: null,
         projects: [],
         tasks: [],
+        allTasks: [],
+        selectedProjectId: '',
+        todayTotalTasks: 0,
+        todayCompletedTasks: 0,
       })
     }
   },
@@ -134,10 +145,28 @@ Page({
 
   async fetchWorkspace(childId) {
     if (!childId) {
-      this.setData({ error: '请选择孩子', workspace: null, projects: [], tasks: [] })
+      this.setData({
+        error: '请选择孩子',
+        workspace: null,
+        projects: [],
+        tasks: [],
+        allTasks: [],
+        selectedProjectId: '',
+        todayTotalTasks: 0,
+        todayCompletedTasks: 0,
+      })
       return
     }
-    this.setData({ loading: true, error: '', projects: [], tasks: [] })
+    this.setData({
+      loading: true,
+      error: '',
+      projects: [],
+      tasks: [],
+      allTasks: [],
+      selectedProjectId: '',
+      todayTotalTasks: 0,
+      todayCompletedTasks: 0,
+    })
     try {
       const res = await request(`/workspace/child/${childId}`, 'GET')
       const workspace = res?.data?.data || {}
@@ -155,21 +184,81 @@ Page({
             projectTitle: project.title,
             projectCategory: project.category,
             projectCategoryLabel: categoryLabelMap[project.category] || '其他',
-            dueDateText: formatDateToDay(task.dueTime),
           })
         })
       })
 
+      const firstProjectId = projects[0]?.id || ''
+      const todaysTasks = firstProjectId ? this.getTodayTasksForProject(firstProjectId, tasks) : []
+      const todayAll = this.getTodayTasksAcrossProjects(tasks)
+
       this.setData({
         workspace,
         projects,
-        tasks,
-        completedTasks: tasks.filter((t) => t.status === 'DONE').length,
+        tasks: todaysTasks,
+        allTasks: tasks,
+        selectedProjectId: firstProjectId,
+        todayTotalTasks: todayAll.length,
+        todayCompletedTasks: todayAll.filter((t) => t.status === 'DONE').length,
         loading: false,
       })
     } catch (err) {
       const message = err?.data?.message || '获取工作区失败'
-      this.setData({ error: message, loading: false })
+      this.setData({
+        error: message,
+        loading: false,
+        tasks: [],
+        allTasks: [],
+        selectedProjectId: '',
+        todayTotalTasks: 0,
+        todayCompletedTasks: 0,
+      })
     }
+  },
+
+  getTodayRepeatEnum() {
+    const list = app?.globalData?.weekdayEnumList
+    const todayIndex = dayjs().day()
+    if (Array.isArray(list) && list[todayIndex]) return list[todayIndex]
+    return 'SUN'
+  },
+
+  isTaskForToday(task) {
+    if (!task) return false
+    const rule = task.repeatRule
+    if (!rule) return false
+    if (rule === 'NONE' || rule === 'DAILY') return true
+    return rule === this.getTodayRepeatEnum()
+  },
+
+  getTodayTasksForProject(projectId, sourceTasks) {
+    if (!projectId) return []
+    const base = Array.isArray(sourceTasks) ? sourceTasks : this.data.allTasks || []
+    return base.filter((task) => {
+      if (!task || task.projectId !== projectId) return false
+      if (!allowedTaskStatuses.includes(task.status)) return false
+      return this.isTaskForToday(task)
+    })
+  },
+
+  getTodayTasksAcrossProjects(sourceTasks) {
+    const base = Array.isArray(sourceTasks) ? sourceTasks : this.data.allTasks || []
+    return base.filter((task) => {
+      if (!task) return false
+      if (!allowedTaskStatuses.includes(task.status)) return false
+      return this.isTaskForToday(task)
+    })
+  },
+
+  onProjectTap: function (event) {
+    const projectId = event && event.currentTarget && event.currentTarget.dataset
+      ? event.currentTarget.dataset.projectId
+      : ''
+    if (!projectId) return
+    const tasks = this.getTodayTasksForProject(projectId)
+    this.setData({
+      selectedProjectId: projectId,
+      tasks,
+    })
   },
 })

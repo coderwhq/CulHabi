@@ -76,8 +76,11 @@ export const UpdateTaskSchema = z.object({
   points: z.number().int().min(0).optional(),
   dueDate: z.string().datetime().optional(),
   repeatRule: TaskRepeatRuleEnum.optional(),
-  status: TaskStatusEnum.optional(),
   sortOrder: z.number().optional(),
+})
+
+export const UpdateTaskStatusSchema = z.object({
+  status: TaskStatusEnum,
 })
 
 // --- Composite Schemas ---
@@ -93,4 +96,5 @@ export type UpdateProjectDto = z.infer<typeof UpdateProjectSchema>
 export type TaskDto = z.infer<typeof TaskSchema>
 export type CreateTaskDto = z.infer<typeof CreateTaskSchema>
 export type UpdateTaskDto = z.infer<typeof UpdateTaskSchema>
+export type UpdateTaskStatusDto = z.infer<typeof UpdateTaskStatusSchema>
 export type ProjectWithTasksDto = z.infer<typeof ProjectWithTasksSchema>

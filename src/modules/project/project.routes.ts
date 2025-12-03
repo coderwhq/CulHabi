@@ -7,6 +7,7 @@ import {
   CreateTaskSchema,
   TaskSchema,
   UpdateTaskSchema,
+  UpdateTaskStatusSchema,
 } from './project.dto.js'
 import { ResponseSchema, errorResponse, successResponse, PaginatedResponseSchema, paginatedResponse } from '../../lib/response.js'
 import { auth, type AuthVariables } from '../../lib/auth.js'
@@ -262,6 +263,55 @@ projectRoutes.openapi(
         return c.json(errorResponse('创建任务失败'), 400)
     }
     return c.json(successResponse(task, '任务创建成功'), 201)
+  }
+)
+
+projectRoutes.openapi(
+  createRoute({
+    method: 'patch',
+    path: '/tasks/{taskId}/status',
+    tags: ['Project'],
+    security: [{ Bearer: [] }],
+    request: {
+      params: z.object({
+        taskId: z.string(),
+      }),
+      body: {
+        content: {
+          'application/json': {
+            schema: UpdateTaskStatusSchema,
+          },
+        },
+      },
+    },
+    responses: {
+      200: {
+        description: 'Task status updated',
+        content: {
+          'application/json': {
+            schema: ResponseSchema(TaskSchema),
+          },
+        },
+      },
+      404: {
+        description: 'Task not found',
+        content: {
+          'application/json': {
+            schema: ResponseSchema(z.object({})),
+          },
+        },
+      },
+    },
+  }),
+  async (c) => {
+    const { taskId } = c.req.valid('param')
+    const data = c.req.valid('json')
+    
+    const task = await projectService.updateTaskStatus(taskId, data.status)
+    if (!task) {
+      return c.json(errorResponse('任务未找到'), 404)
+    }
+    return c.json(successResponse(task, '任务状态更新成功'))
   }
 )
 

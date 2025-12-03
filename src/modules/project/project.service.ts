@@ -7,6 +7,7 @@ import type {
   UpdateProjectDto,
   CreateTaskDto,
   UpdateTaskDto,
+  UpdateTaskStatusDto,
   ProjectWithTasksDto,
 } from './project.dto.js'
 
@@ -127,21 +128,24 @@ export const projectService = {
   async updateTask(taskId: string, data: UpdateTaskDto) {
     const task = await db.query.Task.findFirst({ where: eq(Task.id, taskId) })
     if (!task) return null
+    await db.update(Task).set(data).where(eq(Task.id, taskId))
 
-    // Check if status is changing to DONE
-    if (data.status === 'DONE' && task.status !== 'DONE') {
+    return db.query.Task.findFirst({ where: eq(Task.id, taskId) })
+  },
+
+  async updateTaskStatus(taskId: string, status: UpdateTaskStatusDto['status']) {
+    const task = await db.query.Task.findFirst({ where: eq(Task.id, taskId) })
+    if (!task) return null
+
+    if (status === 'DONE' && task.status !== 'DONE') {
       const now = new Date()
-
       db.transaction((tx) => {
-        tx.update(Task)
-          .set({
-            ...data,
-            status: 'DONE',
-            completedAt: now,
-          })
-          .where(eq(Task.id, taskId))
+        tx.update(Task).set({
+          status: 'DONE',
+          completedAt: now,
+        }).where(eq(Task.id, taskId)).run()
 
-        if (task.dueDate) {
+        if (task.dueDate && task.repeatRule !== 'NONE') {
           const currentDue = new Date(task.dueDate)
           const nextDue = calculateNextDueDate(currentDue, task.repeatRule)
 
@@ -157,23 +161,21 @@ export const projectService = {
             status: 'IN_PROGRESS',
             completedAt: null,
             sortOrder: task.sortOrder,
-          })
+          }).run()
         }
       })
 
       return db.query.Task.findFirst({ where: eq(Task.id, taskId) })
     }
 
-    // Normal update
-    const updateData: Partial<typeof Task.$inferInsert> = { ...data }
-    
-    // If status is changed to something else than DONE, reset completedAt
-    if (data.status && data.status !== 'DONE') {
+    const updateData: Partial<typeof Task.$inferInsert> = { status }
+
+    if (status !== 'DONE') {
       updateData.completedAt = null
     }
 
     await db.update(Task).set(updateData).where(eq(Task.id, taskId))
-    
+
     return db.query.Task.findFirst({ where: eq(Task.id, taskId) })
   },
 

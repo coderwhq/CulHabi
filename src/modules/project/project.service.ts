@@ -118,7 +118,7 @@ export const projectService = {
       id,
       projectId,
       ...data,
-      dueTime: data.dueTime ?? null,
+      dueDate: data.dueDate ?? null,
       status: 'IN_PROGRESS',
     })
     return db.query.Task.findFirst({ where: eq(Task.id, id) })
@@ -130,51 +130,51 @@ export const projectService = {
 
     // Check if status is changing to DONE
     if (data.status === 'DONE' && task.status !== 'DONE') {
-      return await db.transaction(async (tx) => {
-        const now = new Date()
-        
-        // 1. Mark current as done
-        await tx.update(Task).set({
-          ...data,
-          status: 'DONE',
-          completedAt: now,
-        }).where(eq(Task.id, taskId))
+      const now = new Date()
 
-        // 2. Create new task if dueTime exists
-        if (task.dueTime) {
-            const currentDue = new Date(task.dueTime)
-            const nextDue = calculateNextDueDate(currentDue, task.repeatRule)
-            
-            const newId = createId()
-            await tx.insert(Task).values({
-                id: newId,
-                projectId: task.projectId,
-                title: task.title,
-                description: task.description,
-                points: task.points,
-                repeatRule: task.repeatRule,
-                dueTime: nextDue.toISOString(),
-                status: 'IN_PROGRESS',
-                completedAt: null,
-                sortOrder: task.sortOrder,
-            })
+      db.transaction((tx) => {
+        tx.update(Task)
+          .set({
+            ...data,
+            status: 'DONE',
+            completedAt: now,
+          })
+          .where(eq(Task.id, taskId))
+
+        if (task.dueDate) {
+          const currentDue = new Date(task.dueDate)
+          const nextDue = calculateNextDueDate(currentDue, task.repeatRule)
+
+          const newId = createId()
+          tx.insert(Task).values({
+            id: newId,
+            projectId: task.projectId,
+            title: task.title,
+            description: task.description,
+            points: task.points,
+            repeatRule: task.repeatRule,
+            dueDate: nextDue.toISOString(),
+            status: 'IN_PROGRESS',
+            completedAt: null,
+            sortOrder: task.sortOrder,
+          })
         }
-        
-        return tx.query.Task.findFirst({ where: eq(Task.id, taskId) })
       })
-    } else {
-      // Normal update
-      const updateData: Partial<typeof Task.$inferInsert> = { ...data }
-      
-      // If status is changed to something else than DONE, reset completedAt
-      if (data.status && data.status !== 'DONE') {
-        updateData.completedAt = null
-      }
 
-      await db.update(Task).set(updateData).where(eq(Task.id, taskId))
-      
       return db.query.Task.findFirst({ where: eq(Task.id, taskId) })
     }
+
+    // Normal update
+    const updateData: Partial<typeof Task.$inferInsert> = { ...data }
+    
+    // If status is changed to something else than DONE, reset completedAt
+    if (data.status && data.status !== 'DONE') {
+      updateData.completedAt = null
+    }
+
+    await db.update(Task).set(updateData).where(eq(Task.id, taskId))
+    
+    return db.query.Task.findFirst({ where: eq(Task.id, taskId) })
   },
 
   async deleteTask(taskId: string) {

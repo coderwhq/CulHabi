@@ -56,6 +56,7 @@ export const workspaceService = {
   },
 
   async findByChildId(childId: string): Promise<WorkspaceWithProjectsDto | null> {
+    // 目前只使用第一个工作区
     const workspace = await db.query.Workspace.findFirst({
       where: eq(Workspace.childId, childId),
       with: {

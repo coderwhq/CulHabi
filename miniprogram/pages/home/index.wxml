@@ -85,12 +85,17 @@
                 class="task-card {{item.status === 'DONE' ? 'done' : ''}}"
               >
                 <view class="task-left">
-                  <view class="task-check {{item.status === 'DONE' ? 'checked' : ''}}">
+                  <view
+                    class="task-check {{item.status === 'DONE' ? 'checked' : ''}}"
+                    bindtap="onTaskCheckTap"
+                    data-task-id="{{item.id}}"
+                    data-task-status="{{item.status}}"
+                  >
                     <t-icon wx:if="{{item.status === 'DONE'}}" name="check" size="12" />
                   </view>
                   <view>
                     <text class="task-title {{item.status === 'DONE' ? 'line' : ''}}">{{item.title}}</text>
-                    <text wx:if="{{item.dueTime}}" class="task-sub">{{item.dueTime}}</text>
+                    <text wx:if="{{item.dueDate}}" class="task-sub">{{item.dueDate}}</text>
                   </view>
                 </view>
                 <view wx:if="{{item.status !== 'DONE'}}" class="task-points">

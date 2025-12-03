@@ -53,7 +53,7 @@ export const TaskSchema = z.object({
   title: z.string(),
   description: z.string().nullable(),
   points: z.number(),
-  dueTime: z.string().nullable(), // Stored as text in DB, usually ISO string
+  dueDate: z.string().nullable(), // Stored as text in DB, usually ISO string
   repeatRule: TaskRepeatRuleEnum,
   sortOrder: z.number().nullable(),
   status: TaskStatusEnum,
@@ -66,7 +66,7 @@ export const CreateTaskSchema = z.object({
   title: z.string().min(1, '标题不能为空'),
   description: z.string().optional(),
   points: z.number().int().min(0).default(0),
-  dueTime: z.string().datetime().optional(), // Expecting ISO string
+  dueDate: z.string().datetime().optional(), // Expecting ISO string
   repeatRule: TaskRepeatRuleEnum.optional(),
 })
 
@@ -74,7 +74,7 @@ export const UpdateTaskSchema = z.object({
   title: z.string().min(1).optional(),
   description: z.string().optional(),
   points: z.number().int().min(0).optional(),
-  dueTime: z.string().datetime().optional(),
+  dueDate: z.string().datetime().optional(),
   repeatRule: TaskRepeatRuleEnum.optional(),
   status: TaskStatusEnum.optional(),
   sortOrder: z.number().optional(),

@@ -250,6 +250,29 @@ Page({
     })
   },
 
+  async onTaskCheckTap(event) {
+    const taskId = event?.currentTarget?.dataset?.taskId
+    const status = event?.currentTarget?.dataset?.taskStatus
+    if (!taskId || status === 'DONE') return
+
+    try {
+      await request(`/project/tasks/${taskId}`, 'PATCH', { status: 'DONE' })
+      const updatedAll = (this.data.allTasks || []).map((task) =>
+        task.id === taskId ? { ...task, status: 'DONE' } : task
+      )
+      const tasks = this.getTodayTasksForProject(this.data.selectedProjectId, updatedAll)
+      const todayAll = this.getTodayTasksAcrossProjects(updatedAll)
+      this.setData({
+        allTasks: updatedAll,
+        tasks,
+        todayTotalTasks: todayAll.length,
+        todayCompletedTasks: todayAll.filter((t) => t.status === 'DONE').length,
+      })
+    } catch (err) {
+      wx.showToast({ title: '更新任务失败', icon: 'none' })
+    }
+  },
+
   onProjectTap: function (event) {
     const projectId = event && event.currentTarget && event.currentTarget.dataset
       ? event.currentTarget.dataset.projectId

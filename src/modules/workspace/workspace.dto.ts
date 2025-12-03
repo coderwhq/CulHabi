@@ -1,8 +1,8 @@
 import { z } from 'zod'
-import { WORKSPACE_STATUS_ENUM } from '../../db/schema.js'
+import { WORKSPACE_STATUS_ENUM, getEnumValues } from '../../db/schema.js'
 import { ProjectWithTasksSchema } from '../project/project.dto.js'
 
-export const WorkspaceStatusEnum = z.enum(WORKSPACE_STATUS_ENUM)
+export const WorkspaceStatusEnum = z.enum(getEnumValues(WORKSPACE_STATUS_ENUM))
 
 export const WorkspaceSchema = z.object({
   id: z.string(),

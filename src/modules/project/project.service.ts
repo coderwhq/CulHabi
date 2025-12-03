@@ -119,6 +119,7 @@ export const projectService = {
       projectId,
       ...data,
       dueTime: data.dueTime ?? null,
+      status: 'IN_PROGRESS',
     })
     return db.query.Task.findFirst({ where: eq(Task.id, id) })
   },
@@ -153,7 +154,7 @@ export const projectService = {
                 points: task.points,
                 repeatRule: task.repeatRule,
                 dueTime: nextDue.toISOString(),
-                status: 'TODO',
+                status: 'IN_PROGRESS',
                 completedAt: null,
                 sortOrder: task.sortOrder,
             })

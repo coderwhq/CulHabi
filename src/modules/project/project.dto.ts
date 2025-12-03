@@ -4,12 +4,13 @@ import {
   PROJECT_STATUS_ENUM,
   TASK_REPEAT_RULE_ENUM,
   TASK_STATUS_ENUM,
+  getEnumValues,
 } from '../../db/schema.js'
 
-export const ProjectCategoryEnum = z.enum(PROJECT_CATEGORY_ENUM)
-export const ProjectStatusEnum = z.enum(PROJECT_STATUS_ENUM)
-export const TaskRepeatRuleEnum = z.enum(TASK_REPEAT_RULE_ENUM)
-export const TaskStatusEnum = z.enum(TASK_STATUS_ENUM)
+export const ProjectCategoryEnum = z.enum(getEnumValues(PROJECT_CATEGORY_ENUM))
+export const ProjectStatusEnum = z.enum(getEnumValues(PROJECT_STATUS_ENUM))
+export const TaskRepeatRuleEnum = z.enum(getEnumValues(TASK_REPEAT_RULE_ENUM))
+export const TaskStatusEnum = z.enum(getEnumValues(TASK_STATUS_ENUM))
 
 // --- Project Schemas ---
 

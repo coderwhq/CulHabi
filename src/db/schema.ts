@@ -2,21 +2,49 @@ import { createId } from '@paralleldrive/cuid2'
 import { relations, sql } from 'drizzle-orm'
 import { index, integer, primaryKey, sqliteTable, text } from 'drizzle-orm/sqlite-core'
 
-export const GENDER_ENUM = ['PREFER_NOT_TO_SAY', 'MALE', 'FEMALE'] as const
-export const RELATIONSHIP_TYPE_ENUM = ['MOTHER', 'FATHER'] as const
-export const PROJECT_CATEGORY_ENUM = ['OTHER', 'EDUCATION', 'HEALTH', 'ENTERTAINMENT'] as const
-export const PROJECT_STATUS_ENUM = ['DRAFT', 'ACTIVE', 'COMPLETED', 'ARCHIVED'] as const
-export const TASK_REPEAT_RULE_ENUM = ['DAILY', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'] as const
-export const TASK_STATUS_ENUM = ['TODO', 'IN_PROGRESS', 'DONE', 'ARCHIVED'] as const;
-export const WORKSPACE_STATUS_ENUM = ['ACTIVE', 'INACTIVE'] as const
+export const getEnumValues = <T extends Record<string, string>>(obj: T) =>
+  Object.values(obj) as [T[keyof T], ...T[keyof T][]]
 
-export type Gender = (typeof GENDER_ENUM)[number]
-export type RelationshipType = (typeof RELATIONSHIP_TYPE_ENUM)[number]
-export type ProjectCategory = (typeof PROJECT_CATEGORY_ENUM)[number]
-export type ProjectStatus = (typeof PROJECT_STATUS_ENUM)[number]
-export type TaskRepeatRule = (typeof TASK_REPEAT_RULE_ENUM)[number]
-export type TaskStatus = (typeof TASK_STATUS_ENUM)[number]
-export type WorkspaceStatus = (typeof WORKSPACE_STATUS_ENUM)[number]
+export const GENDER_ENUM = {
+  PREFER_NOT_TO_SAY: 'PREFER_NOT_TO_SAY',
+  MALE: 'MALE',
+  FEMALE: 'FEMALE',
+} as const
+export const RELATIONSHIP_TYPE_ENUM = {
+  MOTHER: 'MOTHER',
+  FATHER: 'FATHER',
+} as const
+export const PROJECT_CATEGORY_ENUM = {
+  OTHER: 'OTHER',
+  EDUCATION: 'EDUCATION',
+  HEALTH: 'HEALTH',
+  ENTERTAINMENT: 'ENTERTAINMENT',
+} as const
+export const PROJECT_STATUS_ENUM = {
+  ACTIVE: 'ACTIVE',
+  COMPLETED: 'COMPLETED',
+  ARCHIVED: 'ARCHIVED',
+} as const
+export const TASK_REPEAT_RULE_ENUM = {
+  NONE: 'NONE',
+  DAILY: 'DAILY',
+  MON: 'MON',
+  TUE: 'TUE',
+  WED: 'WED',
+  THU: 'THU',
+  FRI: 'FRI',
+  SAT: 'SAT',
+  SUN: 'SUN',
+} as const
+export const TASK_STATUS_ENUM = {
+  IN_PROGRESS: 'IN_PROGRESS',
+  DONE: 'DONE',
+  ARCHIVED: 'ARCHIVED',
+} as const
+export const WORKSPACE_STATUS_ENUM = {
+  ACTIVE: 'ACTIVE',
+  INACTIVE: 'INACTIVE',
+} as const
 
 export const File = sqliteTable('file',{
   id: text('id').primaryKey().$defaultFn(() => createId()),
@@ -47,9 +75,9 @@ export const Child = sqliteTable('child', {
   id: text('id').primaryKey().$defaultFn(() => createId()),
   name: text('name').notNull(),
   birthDate: integer('birth_date', { mode: 'timestamp' }),
-  gender: text('gender', { enum: GENDER_ENUM })
+  gender: text('gender', { enum: getEnumValues(GENDER_ENUM) })
     .notNull()
-    .default('PREFER_NOT_TO_SAY'),
+    .default(GENDER_ENUM.PREFER_NOT_TO_SAY),
   profile: text('profile'),
   createdAt: integer('created_at', { mode: 'timestamp' })
     .notNull()
@@ -67,9 +95,9 @@ export const ParentChild = sqliteTable('parent_child', {
   childId: text('child_id')
     .notNull()
     .references(() => Child.id, { onDelete: 'cascade' }),
-  relationshipType: text('relationship_type', { enum: RELATIONSHIP_TYPE_ENUM })
+  relationshipType: text('relationship_type', { enum: getEnumValues(RELATIONSHIP_TYPE_ENUM) })
     .notNull()
-    .default(RELATIONSHIP_TYPE_ENUM[0]),
+    .default(RELATIONSHIP_TYPE_ENUM.MOTHER),
   createdAt: integer('created_at', { mode: 'timestamp' })
     .notNull()
     .default(sql`(unixepoch())`),
@@ -84,12 +112,12 @@ export const Project = sqliteTable('project', {
     .references(() => Workspace.id, { onDelete: 'cascade' }),
   title: text('title').notNull(),
   description: text('description'),
-  category: text('category', { enum: PROJECT_CATEGORY_ENUM })
+  category: text('category', { enum: getEnumValues(PROJECT_CATEGORY_ENUM) })
     .notNull()
-    .default('OTHER'),
-  status: text('status', { enum: PROJECT_STATUS_ENUM })
+    .default(PROJECT_CATEGORY_ENUM.OTHER),
+  status: text('status', { enum: getEnumValues(PROJECT_STATUS_ENUM) })
     .notNull()
-    .default('DRAFT'),
+    .default(PROJECT_STATUS_ENUM.ACTIVE),
   startDate: integer('start_date', { mode: 'timestamp' }).notNull(),
   endDate: integer('end_date', { mode: 'timestamp' }),
   createdAt: integer('created_at', { mode: 'timestamp' })
@@ -110,14 +138,14 @@ export const Task = sqliteTable('task', {
   description: text('description'),
   points: integer('points').notNull().default(0),
   dueTime: text('due_time'),
-  repeatRule: text('repeat_rule', { enum: TASK_REPEAT_RULE_ENUM })
+  repeatRule: text('repeat_rule', { enum: getEnumValues(TASK_REPEAT_RULE_ENUM) })
     .notNull()
-    .default('DAILY'),
+    .default(TASK_REPEAT_RULE_ENUM.NONE),
   sortOrder: integer('sort_order').default(0),
 
-  status: text('status', { enum: TASK_STATUS_ENUM })
+  status: text('status', { enum: getEnumValues(TASK_STATUS_ENUM) })
     .notNull()
-    .default('TODO'), 
+    .default(TASK_STATUS_ENUM.IN_PROGRESS),
 
   // 只有当 status === 'done' 时，这个字段才有值
   completedAt: integer('completed_at', { mode: 'timestamp' }),
@@ -145,9 +173,9 @@ export const Workspace = sqliteTable('workspace', {
   name: text('name').notNull(),
   description: text('description'),
   path: text('path').notNull().unique(),
-  status: text('status', { enum: WORKSPACE_STATUS_ENUM })
+  status: text('status', { enum: getEnumValues(WORKSPACE_STATUS_ENUM) })
     .notNull()
-    .default('ACTIVE'),
+    .default(WORKSPACE_STATUS_ENUM.ACTIVE),
   childId: text('child_id')
     .notNull()
     .references(() => Child.id, { onDelete: 'cascade' }),

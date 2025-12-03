@@ -1,8 +1,8 @@
 import { z } from 'zod'
-import { GENDER_ENUM, RELATIONSHIP_TYPE_ENUM } from '../../db/schema.js'
+import { GENDER_ENUM, RELATIONSHIP_TYPE_ENUM, getEnumValues } from '../../db/schema.js'
 
-export const GenderEnum = z.enum(GENDER_ENUM)
-export const RelationshipTypeEnum = z.enum(RELATIONSHIP_TYPE_ENUM)
+export const GenderEnum = z.enum(getEnumValues(GENDER_ENUM))
+export const RelationshipTypeEnum = z.enum(getEnumValues(RELATIONSHIP_TYPE_ENUM))
 
 export const ParentInfoSchema = z.object({
   id: z.string(),

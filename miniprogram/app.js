@@ -11,6 +11,7 @@ App({
   globalData: {
     userInfo: null,
     children: [],
+    currentChild: null,
   },
   /** 全局事件总线 */
   eventBus: createBus(),

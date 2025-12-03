@@ -1,4 +1,5 @@
 <view class="login-container">
+  <nav titleText="{{isLogin ? '登录' : '注册'}}" leftType="back" />
   <view class="header">
     <text class="title">{{isLogin ? '欢迎回来' : '创建账号'}}</text>
     <text class="subtitle">{{isLogin ? '登录您的 CulHabi 账号' : '加入 CulHabi，开启习惯养成之旅'}}</text>

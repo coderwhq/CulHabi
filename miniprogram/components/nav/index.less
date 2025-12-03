@@ -1,6 +1,7 @@
 @import '/variable.less';
 
 .home-navbar {
+  position: relative;
   .t-navbar {
     &__left {
       margin-left: 12rpx;
@@ -17,4 +18,105 @@
     font-weight: bold;
   }
   --td-drawer-title-font-size: 48rpx;
+
+  .child-switcher {
+    display: inline-flex;
+    align-items: center;
+    gap: 8rpx;
+    padding: 12rpx 18rpx;
+    border-radius: 999rpx;
+    background: #fff;
+    border: 1px solid var(--gray-100);
+    box-shadow: 0 8rpx 20rpx rgba(0, 0, 0, 0.06);
+    color: var(--brand-dark);
+    font-weight: 700;
+    font-size: 28rpx;
+  }
+
+  .child-switcher__label {
+    max-width: 240rpx;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .child-switcher__icon {
+    color: var(--gray-400);
+  }
+
+  .child-dropdown__mask {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 900;
+    background: transparent;
+  }
+
+  .child-dropdown {
+    position: absolute;
+    top: 100%;
+    left: 16rpx;
+    margin-top: 12rpx;
+    min-width: 360rpx;
+    background: #fff;
+    border: 1px solid var(--gray-100);
+    border-radius: 24rpx;
+    box-shadow: 0 20rpx 40rpx rgba(0, 0, 0, 0.08);
+    z-index: 901;
+    padding: 12rpx 0;
+  }
+
+  .child-dropdown__item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16rpx 20rpx;
+    font-size: 28rpx;
+    color: var(--gray-900);
+    transition: background 0.2s ease;
+  }
+
+  .child-dropdown__item.active {
+    background: rgba(242, 232, 109, 0.25);
+    font-weight: 700;
+  }
+
+  .child-dropdown__name {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .child-dropdown__check {
+    color: var(--brand-dark);
+    margin-left: 12rpx;
+  }
+
+  .child-dropdown__empty {
+    padding: 20rpx;
+    text-align: center;
+    color: var(--gray-400);
+    font-size: 26rpx;
+  }
+
+  .back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8rpx;
+    padding: 12rpx 18rpx;
+    border-radius: 999rpx;
+    background: #fff;
+    border: 1px solid var(--gray-100);
+    box-shadow: 0 8rpx 20rpx rgba(0, 0, 0, 0.06);
+    color: var(--brand-dark);
+    font-weight: 700;
+    font-size: 28rpx;
+  }
+
+  .back-btn__text {
+    font-size: 28rpx;
+  }
 }

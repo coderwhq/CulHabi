@@ -1,5 +1,7 @@
 {
+  "navigationStyle": "custom",
   "usingComponents": {
+    "nav": "/components/nav/index"
   },
   "navigationBarTitleText": "对话"
 }

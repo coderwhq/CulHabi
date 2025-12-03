@@ -43,7 +43,9 @@ Page({
       this.setData({
         children: res.data.data.list || []
       });
-      app.globalData.children = res.data.data.list || []
+      const children = res.data.data.list || []
+      app.globalData.children = children
+      this.syncCurrentChild(children)
     } catch (err) {
       wx.showToast({
         title: err.data.message,
@@ -103,5 +105,16 @@ Page({
       });
     }
   },
+
+  syncCurrentChild(children = []) {
+    const prevId = app.globalData.currentChild?.id
+    const matched = prevId ? children.find((child) => String(child.id) === String(prevId)) : null
+    const nextChild = matched || children[0] || null
+    app.globalData.currentChild = nextChild
+    if (app.eventBus) {
+      app.eventBus.emit('children-updated', children)
+      app.eventBus.emit('current-child-updated', nextChild)
+    }
+  }
 
 })

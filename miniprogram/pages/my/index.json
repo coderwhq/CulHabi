@@ -1,4 +1,6 @@
 {
-  "usingComponents": {},
-  "navigationBarTitleText": "个人中心"
+  "navigationStyle": "custom",
+  "usingComponents": {
+    "nav": "/components/nav/index"
+  }
 }

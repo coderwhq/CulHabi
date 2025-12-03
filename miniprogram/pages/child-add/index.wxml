@@ -1,4 +1,5 @@
 <view class="add-page">
+  <nav titleText="{{isEdit ? '编辑孩子' : '添加孩子'}}" leftType="back" />
   <view class="header">
     <text class="title">{{isEdit ? '编辑孩子' : '添加孩子'}}</text>
     <text class="subtitle">{{isEdit ? '更新孩子信息' : '完善孩子信息，写的越准确、详细AI的建议就越准确哦'}}</text>

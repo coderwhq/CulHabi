@@ -1,5 +1,7 @@
 {
+  "navigationStyle": "custom",
+  "navigationBarTitleText": "首页",
   "usingComponents": {
-  },
-  "navigationBarTitleText": "首页"
+    "nav": "/components/nav/index"
+  }
 }

@@ -1,5 +1,8 @@
 <!--index.wxml-->
-<scroll-view class="scrollarea" scroll-y type="list">
-  <view class="container">
-  </view>
-</scroll-view>
+<view class="page">
+  <nav titleText="首页" leftType="selector" />
+  <scroll-view class="scrollarea" scroll-y type="list">
+    <view class="container">
+    </view>
+  </scroll-view>
+</view>

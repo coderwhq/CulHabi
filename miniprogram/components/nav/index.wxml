@@ -1,8 +1,22 @@
 <view class="home-navbar">
   <t-navbar title="{{ titleText }}">
     <view slot="left">
-      <view class="home-navbar__left">
+      <view wx:if="{{leftType === 'selector'}}" class="child-switcher" bindtap="toggleDropdown">
+        <text class="child-switcher__label">{{ currentChildName }}</text>
+        <t-icon class="child-switcher__icon" name="{{ dropdownVisible ? 'chevron-up' : 'chevron-down' }}" size="16" />
+      </view>
+      <view wx:elif="{{leftType === 'back'}}" class="back-btn" bindtap="handleBack">
+        <t-icon name="chevron-left" size="18" />
+        <text class="back-btn__text">返回</text>
       </view>
     </view>
   </t-navbar>
+  <view wx:if="{{leftType === 'selector' && dropdownVisible}}" class="child-dropdown__mask" bindtap="closeDropdown"></view>
+  <view wx:if="{{leftType === 'selector' && dropdownVisible}}" class="child-dropdown">
+    <view wx:if="{{!children.length}}" class="child-dropdown__empty">暂无孩子</view>
+    <view wx:for="{{children}}" wx:key="id" class="child-dropdown__item {{currentChild && currentChild.id === item.id ? 'active' : ''}}" data-id="{{item.id}}" bindtap="handleSelect">
+      <text class="child-dropdown__name">{{ item.name || item.nickName || item.childName || '未命名' }}</text>
+      <t-icon wx:if="{{currentChild && currentChild.id === item.id}}" name="check" size="16" class="child-dropdown__check" />
+    </view>
+  </view>
 </view>

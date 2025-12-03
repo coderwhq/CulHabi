@@ -1,7 +1,7 @@
 <!--index.wxml-->
 <view class="page">
   <nav titleText="首页" leftType="selector" />
-  <scroll-view class="scrollarea" scroll-y>
+  <scroll-view class="scrollarea" scroll-y type="list" enable-flex>
     <view class="container">
       <view wx:if="{{error}}" class="banner banner--error">{{error}}</view>
 
@@ -110,6 +110,7 @@
           </view>
         </view>
       </block>
+      <view class="safe-bottom"></view>
     </view>
   </scroll-view>
 </view>

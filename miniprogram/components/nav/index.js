@@ -24,6 +24,8 @@ Component({
     children: [],
     currentChild: null,
     currentChildName: '选择孩子',
+    currentChildAvatar: '',
+    currentChildInitial: '孩',
   },
   lifetimes: {
     attached() {
@@ -51,6 +53,20 @@ Component({
     },
   },
   methods: {
+    formatChild(child = {}) {
+      const displayName = child.name || child.nickName || child.childName || '未命名'
+      const avatar = child.avatar || child.avatarUrl || child.photo || child.cover || ''
+      const initial = displayName ? displayName.slice(0, 1) : '孩'
+      return {
+        ...child,
+        _displayName: displayName,
+        _avatar: avatar,
+        _initial: initial,
+      }
+    },
+    prepareChildren(children = []) {
+      return (children || []).map((item) => this.formatChild(item))
+    },
     handleLeftTypeChange(value) {
       const showChildSelector = value === 'selector'
       const showBack = value === 'back'
@@ -61,8 +77,9 @@ Component({
       })
     },
     syncFromGlobal() {
-      const children = app?.globalData?.children || []
-      const currentChild = app?.globalData?.currentChild || null
+      const children = this.prepareChildren(app?.globalData?.children || [])
+      const currentChildRaw = app?.globalData?.currentChild || null
+      const currentChild = currentChildRaw ? this.formatChild(currentChildRaw) : null
       this.setData({ children })
       if (currentChild) {
         this.updateCurrentChild(currentChild, false)
@@ -73,21 +90,24 @@ Component({
       }
     },
     setChildren(children = []) {
-      this.setData({ children })
+      const formatted = this.prepareChildren(children)
+      this.setData({ children: formatted })
       const current = this.data.currentChild
       if (current) {
-        const stillExists = children.find((item) => String(item.id) === String(current.id))
+        const stillExists = formatted.find((item) => String(item.id) === String(current.id))
         if (!stillExists) {
-          this.updateCurrentChild(children[0] || null, true)
+          this.updateCurrentChild(formatted[0] || null, true)
         }
-      } else if (children.length) {
-        this.updateCurrentChild(children[0], true)
+      } else if (formatted.length) {
+        this.updateCurrentChild(formatted[0], true)
       }
     },
     updateCurrentChild(child, propagate = false) {
-      const currentChild = child || null
-      const currentChildName = currentChild?.name || currentChild?.nickName || currentChild?.childName || '选择孩子'
-      this.setData({ currentChild, currentChildName })
+      const currentChild = child ? this.formatChild(child) : null
+      const currentChildName = currentChild?._displayName || '选择孩子'
+      const currentChildAvatar = currentChild?._avatar || ''
+      const currentChildInitial = currentChild?._initial || '孩'
+      this.setData({ currentChild, currentChildName, currentChildAvatar, currentChildInitial })
       if (propagate) {
         if (app?.globalData) {
           app.globalData.currentChild = currentChild

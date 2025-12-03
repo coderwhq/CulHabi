@@ -8,6 +8,7 @@ import {
   TaskSchema,
   UpdateTaskSchema,
   UpdateTaskStatusSchema,
+  DeleteTaskSchema,
 } from './project.dto.js'
 import { ResponseSchema, errorResponse, successResponse, PaginatedResponseSchema, paginatedResponse } from '../../lib/response.js'
 import { auth, type AuthVariables } from '../../lib/auth.js'
@@ -374,6 +375,7 @@ projectRoutes.openapi(
       params: z.object({
         taskId: z.string(),
       }),
+      query: DeleteTaskSchema,
     },
     responses: {
       200: {
@@ -384,11 +386,36 @@ projectRoutes.openapi(
           },
         },
       },
+      400: {
+        description: 'Invalid request',
+        content: {
+          'application/json': {
+            schema: ResponseSchema(z.object({})),
+          },
+        },
+      },
+      404: {
+        description: 'Task not found',
+        content: {
+          'application/json': {
+            schema: ResponseSchema(z.object({})),
+          },
+        },
+      },
     },
   }),
   async (c) => {
     const { taskId } = c.req.valid('param')
-    const result = await projectService.deleteTask(taskId)
-    return c.json(successResponse(result, '任务删除成功'))
+    const { deleteMode } = c.req.valid('query')
+    try {
+      const result = await projectService.deleteTask(taskId, deleteMode)
+      if (!result) {
+        return c.json(errorResponse('任务未找到'), 404)
+      }
+      return c.json(successResponse(result, '任务删除成功'))
+    } catch (error) {
+      const message = error instanceof Error ? error.message : '删除任务失败'
+      return c.json(errorResponse(message), 400)
+    }
   }
 )

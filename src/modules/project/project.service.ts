@@ -1,7 +1,7 @@
 import { createId } from '@paralleldrive/cuid2'
-import { eq, desc, asc, count } from 'drizzle-orm'
+import { eq, desc, asc, count, and, isNull } from 'drizzle-orm'
 import { db } from '../../db/client.js'
-import { Project, Task, Workspace } from '../../db/schema.js'
+import { Project, Task, Workspace, TASK_STATUS_ENUM } from '../../db/schema.js'
 import type {
   CreateProjectDto,
   UpdateProjectDto,
@@ -9,6 +9,7 @@ import type {
   UpdateTaskDto,
   UpdateTaskStatusDto,
   ProjectWithTasksDto,
+  DeleteTaskDto,
 } from './project.dto.js'
 
 const calculateNextDueDate = (currentDue: Date, rule: string): Date => {
@@ -27,6 +28,50 @@ const calculateNextDueDate = (currentDue: Date, rule: string): Date => {
     }
   }
   return nextDate
+}
+
+const generateNextTask = (
+  tx: Pick<typeof db, 'insert' | 'update' | 'query'>,
+  baseTask: typeof Task.$inferSelect
+): string | null => {
+  if (!baseTask.dueDate || baseTask.repeatRule === 'NONE') return null
+  const baseDue = new Date(baseTask.dueDate)
+  if (Number.isNaN(baseDue.getTime())) return null
+
+  const nextDue = calculateNextDueDate(baseDue, baseTask.repeatRule)
+  const newId = createId()
+
+  tx.insert(Task).values({
+    id: newId,
+    projectId: baseTask.projectId,
+    title: baseTask.title,
+    description: baseTask.description,
+    points: baseTask.points,
+    repeatRule: baseTask.repeatRule,
+    dueDate: nextDue.toISOString(),
+    status: TASK_STATUS_ENUM.IN_PROGRESS,
+    completedAt: null,
+    sortOrder: baseTask.sortOrder,
+    nextTaskId: null,
+    deletedAt: null,
+  }).run()
+
+  tx.update(Task).set({
+    nextTaskId: newId,
+  }).where(eq(Task.id, baseTask.id)).run()
+
+  return newId
+}
+
+const isTailTask = async (task: typeof Task.$inferSelect) => {
+  if (!task.nextTaskId) return true
+
+  const nextTask = await db.query.Task.findFirst({ where: eq(Task.id, task.nextTaskId) })
+  if (!nextTask) return true
+
+  if (nextTask.deletedAt && !nextTask.nextTaskId) return true
+
+  return false
 }
 
 export const projectService = {
@@ -60,6 +105,7 @@ export const projectService = {
       offset,
       with: {
         tasks: {
+          where: isNull(Task.deletedAt),
           orderBy: [asc(Task.sortOrder), asc(Task.createdAt)],
         },
       },
@@ -90,6 +136,7 @@ export const projectService = {
       where: eq(Project.id, id),
       with: {
         tasks: {
+          where: isNull(Task.deletedAt),
           orderBy: [asc(Task.sortOrder), asc(Task.createdAt)],
         },
       },
@@ -121,12 +168,14 @@ export const projectService = {
       ...data,
       dueDate: data.dueDate ?? null,
       status: 'IN_PROGRESS',
+      nextTaskId: null,
+      deletedAt: null,
     })
     return db.query.Task.findFirst({ where: eq(Task.id, id) })
   },
 
   async updateTask(taskId: string, data: UpdateTaskDto) {
-    const task = await db.query.Task.findFirst({ where: eq(Task.id, taskId) })
+    const task = await db.query.Task.findFirst({ where: and(eq(Task.id, taskId), isNull(Task.deletedAt)) })
     if (!task) return null
     await db.update(Task).set(data).where(eq(Task.id, taskId))
 
@@ -134,53 +183,77 @@ export const projectService = {
   },
 
   async updateTaskStatus(taskId: string, status: UpdateTaskStatusDto['status']) {
-    const task = await db.query.Task.findFirst({ where: eq(Task.id, taskId) })
+    const task = await db.query.Task.findFirst({
+      where: and(eq(Task.id, taskId), isNull(Task.deletedAt)),
+    })
     if (!task) return null
 
-    if (status === 'DONE' && task.status !== 'DONE') {
-      const now = new Date()
-      db.transaction((tx) => {
-        tx.update(Task).set({
-          status: 'DONE',
-          completedAt: now,
-        }).where(eq(Task.id, taskId)).run()
-
-        if (task.dueDate && task.repeatRule !== 'NONE') {
-          const currentDue = new Date(task.dueDate)
-          const nextDue = calculateNextDueDate(currentDue, task.repeatRule)
-
-          const newId = createId()
-          tx.insert(Task).values({
-            id: newId,
-            projectId: task.projectId,
-            title: task.title,
-            description: task.description,
-            points: task.points,
-            repeatRule: task.repeatRule,
-            dueDate: nextDue.toISOString(),
-            status: 'IN_PROGRESS',
-            completedAt: null,
-            sortOrder: task.sortOrder,
-          }).run()
-        }
-      })
-
+    if (status !== 'DONE') {
+      const updateData: Partial<typeof Task.$inferInsert> = { status, completedAt: null }
+      await db.update(Task).set(updateData).where(eq(Task.id, taskId))
       return db.query.Task.findFirst({ where: eq(Task.id, taskId) })
     }
 
-    const updateData: Partial<typeof Task.$inferInsert> = { status }
+    const completedAt = task.completedAt ?? new Date()
 
-    if (status !== 'DONE') {
-      updateData.completedAt = null
+    if (task.status === 'DONE') {
+      await db.update(Task).set({
+        status: 'DONE',
+        completedAt,
+      }).where(eq(Task.id, taskId))
+      return db.query.Task.findFirst({ where: eq(Task.id, taskId) })
     }
 
-    await db.update(Task).set(updateData).where(eq(Task.id, taskId))
+    let generationBase: typeof Task.$inferSelect | null = null
+
+    if (task.dueDate && task.repeatRule !== 'NONE') {
+      if (!task.nextTaskId) {
+        generationBase = task
+      } else {
+        const nextTask = await db.query.Task.findFirst({ where: eq(Task.id, task.nextTaskId) })
+        if (!nextTask) {
+          generationBase = task
+        } else if (nextTask.deletedAt && !nextTask.nextTaskId) {
+          generationBase = nextTask
+        }
+      }
+    }
+
+    db.transaction((tx) => {
+      tx.update(Task).set({
+        status: 'DONE',
+        completedAt,
+      }).where(eq(Task.id, taskId)).run()
+
+      if (generationBase) {
+        generateNextTask(tx, generationBase)
+      }
+    })
 
     return db.query.Task.findFirst({ where: eq(Task.id, taskId) })
   },
 
-  async deleteTask(taskId: string) {
-    await db.delete(Task).where(eq(Task.id, taskId))
+  async deleteTask(taskId: string, deleteMode: DeleteTaskDto['deleteMode']) {
+    const task = await db.query.Task.findFirst({
+      where: and(eq(Task.id, taskId), isNull(Task.deletedAt)),
+    })
+    if (!task) return null
+
+    const tail = await isTailTask(task)
+    if (!tail && deleteMode === 'STOP') {
+      throw new Error('非末尾任务只能使用 SKIP 模式删除')
+    }
+
+    db.transaction((tx) => {
+      tx.update(Task).set({
+        deletedAt: new Date(),
+      }).where(eq(Task.id, taskId)).run()
+
+      if (tail && deleteMode === 'SKIP') {
+        generateNextTask(tx, task)
+      }
+    })
+
     return { id: taskId }
   }
 }

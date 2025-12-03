@@ -11,6 +11,7 @@ export const ProjectCategoryEnum = z.enum(getEnumValues(PROJECT_CATEGORY_ENUM))
 export const ProjectStatusEnum = z.enum(getEnumValues(PROJECT_STATUS_ENUM))
 export const TaskRepeatRuleEnum = z.enum(getEnumValues(TASK_REPEAT_RULE_ENUM))
 export const TaskStatusEnum = z.enum(getEnumValues(TASK_STATUS_ENUM))
+export const DeleteTaskModeEnum = z.enum(['SKIP', 'STOP'])
 
 // --- Project Schemas ---
 
@@ -56,8 +57,10 @@ export const TaskSchema = z.object({
   dueDate: z.string().nullable(), // Stored as text in DB, usually ISO string
   repeatRule: TaskRepeatRuleEnum,
   sortOrder: z.number().nullable(),
+  nextTaskId: z.string().nullable(),
   status: TaskStatusEnum,
   completedAt: z.date().nullable(),
+  deletedAt: z.date().nullable(),
   createdAt: z.date(),
   updatedAt: z.date(),
 })
@@ -83,6 +86,10 @@ export const UpdateTaskStatusSchema = z.object({
   status: TaskStatusEnum,
 })
 
+export const DeleteTaskSchema = z.object({
+  deleteMode: DeleteTaskModeEnum.default('SKIP'),
+})
+
 // --- Composite Schemas ---
 
 export const ProjectWithTasksSchema = ProjectSchema.extend({
@@ -97,4 +104,5 @@ export type TaskDto = z.infer<typeof TaskSchema>
 export type CreateTaskDto = z.infer<typeof CreateTaskSchema>
 export type UpdateTaskDto = z.infer<typeof UpdateTaskSchema>
 export type UpdateTaskStatusDto = z.infer<typeof UpdateTaskStatusSchema>
+export type DeleteTaskDto = z.infer<typeof DeleteTaskSchema>
 export type ProjectWithTasksDto = z.infer<typeof ProjectWithTasksSchema>

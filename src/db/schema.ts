@@ -1,6 +1,6 @@
 import { createId } from '@paralleldrive/cuid2'
 import { relations, sql } from 'drizzle-orm'
-import { index, integer, primaryKey, sqliteTable, text } from 'drizzle-orm/sqlite-core'
+import { index, integer, primaryKey, sqliteTable, text, type AnySQLiteColumn } from 'drizzle-orm/sqlite-core'
 
 export const getEnumValues = <T extends Record<string, string>>(obj: T) =>
   Object.values(obj) as [T[keyof T], ...T[keyof T][]]
@@ -142,6 +142,8 @@ export const Task = sqliteTable('task', {
     .notNull()
     .default(TASK_REPEAT_RULE_ENUM.NONE),
   sortOrder: integer('sort_order').default(0),
+  nextTaskId: text('next_task_id')
+    .references((): AnySQLiteColumn => Task.id, { onDelete: 'set null' }),
 
   status: text('status', { enum: getEnumValues(TASK_STATUS_ENUM) })
     .notNull()
@@ -149,6 +151,7 @@ export const Task = sqliteTable('task', {
 
   // 只有当 status === 'done' 时，这个字段才有值
   completedAt: integer('completed_at', { mode: 'timestamp' }),
+  deletedAt: integer('deleted_at', { mode: 'timestamp' }),
 
   createdAt: integer('created_at', { mode: 'timestamp' })
     .notNull()

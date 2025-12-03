@@ -1,8 +1,115 @@
 <!--index.wxml-->
 <view class="page">
   <nav titleText="首页" leftType="selector" />
-  <scroll-view class="scrollarea" scroll-y type="list">
+  <scroll-view class="scrollarea" scroll-y>
     <view class="container">
+      <view wx:if="{{error}}" class="banner banner--error">{{error}}</view>
+
+      <view wx:if="{{!child}}" class="empty-card">
+        <text class="empty-title">请选择一个孩子</text>
+        <text class="empty-sub">在左上角选择孩子后，将展示对应的项目和任务</text>
+      </view>
+
+      <block wx:elif="{{loading}}">
+        <view class="skeleton-card">
+          <view class="skeleton skeleton-title"></view>
+          <view class="skeleton skeleton-sub"></view>
+        </view>
+        <view class="skeleton-card small">
+          <view class="skeleton skeleton-line"></view>
+          <view class="skeleton skeleton-line short"></view>
+        </view>
+      </block>
+
+      <block wx:else>
+        <view class="hero">
+          <view class="hero-title">
+            <view class="hero-line">Where</view>
+            <view class="hero-pill">habits</view>
+            <view class="hero-line">meet</view>
+            <view class="hero-growth">growth</view>
+          </view>
+          <view class="points-sticker">
+            <text class="points-value">{{childPoints || 0}}</text>
+            <text class="points-label">POINTS</text>
+          </view>
+        </view>
+
+        <view class="stats-card">
+          <view class="stats-text">
+            <text class="stats-label">Daily Progress</text>
+            <view class="stats-count">
+              <text class="stats-done">{{completedTasks}}</text>
+              <text class="stats-total">/ {{tasks.length}}</text>
+            </view>
+          </view>
+          <view class="stats-ring">
+            <view class="ring">
+              <view class="ring-bg"></view>
+              <view class="ring-fill" style="--progress: {{tasks.length > 0 ? completedTasks / tasks.length : 0}};"></view>
+            </view>
+          </view>
+        </view>
+
+        <view class="section">
+          <view class="section-header">
+            <text class="section-title">正在活跃</text>
+          </view>
+          <scroll-view class="projects-scroll" scroll-x>
+            <view class="projects-row">
+              <view wx:if="{{!projects.length}}" class="project-card empty">暂无项目</view>
+              <view
+                wx:for="{{projects}}"
+                wx:key="id"
+                class="project-card {{index % 2 === 0 ? 'tint-a' : 'tint-b'}}"
+              >
+                <view class="project-top">
+                  <view class="project-icon">
+                    <text wx:if="{{item.category === 'HEALTH'}}">🍎</text>
+                    <text wx:elif="{{item.category === 'EDUCATION'}}">📚</text>
+                    <text wx:elif="{{item.category === 'ENTERTAINMENT'}}">🎨</text>
+                    <text wx:else>✨</text>
+                  </view>
+                  <view wx:if="{{item.status === 'ACTIVE'}}" class="dot"></view>
+                </view>
+                <text class="project-category">{{item.categoryLabel || '其他'}}</text>
+                <text class="project-title">{{item.title}}</text>
+              </view>
+            </view>
+          </scroll-view>
+        </view>
+
+        <view class="section">
+          <view class="section-header">
+            <text class="section-title">今天的任务</text>
+          </view>
+          <view wx:if="{{!tasks.length}}" class="empty-card small">
+            <text class="empty-title">今天还没有任务</text>
+            <text class="empty-sub">添加项目或任务后会出现在这里</text>
+          </view>
+          <view class="tasks">
+            <view
+              wx:for="{{tasks}}"
+              wx:key="id"
+              class="task-card {{item.status === 'DONE' ? 'done' : ''}}"
+            >
+              <view class="task-left">
+                <view class="task-check {{item.status === 'DONE' ? 'checked' : ''}}">
+                  <t-icon wx:if="{{item.status === 'DONE'}}" name="check" size="12" />
+                </view>
+                <view>
+                  <text class="task-title {{item.status === 'DONE' ? 'line' : ''}}">{{item.title}}</text>
+                  <text wx:if="{{item.dueDateText}}" class="task-sub">{{item.dueDateText}}</text>
+                </view>
+              </view>
+              <view wx:if="{{item.status !== 'DONE'}}" class="task-points">
+                <t-icon name="fire" size="14" class="task-fire" />
+                <text class="task-points__val">{{item.points || 0}}</text>
+              </view>
+            </view>
+          </view>
+        </view>
+      </block>
     </view>
   </scroll-view>
 </view>

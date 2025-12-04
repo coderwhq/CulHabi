@@ -97,6 +97,7 @@
 
                     <view class="task-info">
                       <view class="task-title {{item.status === 'DONE' ? 'line' : ''}}">{{item.title}}</view>
+                      <view wx:if="{{item.description}}" class="task-desc">{{item.description}}</view>
                       <view class="task-meta">
                         <view wx:if="{{item.repeatRuleLabel}}" class="meta-item">
                           <t-icon name="refresh" size="12" />
@@ -105,9 +106,6 @@
                         <view wx:if="{{item.dueDateDisplay}}" class="meta-item">
                           <t-icon name="calendar" size="12" />
                           <text>{{item.dueDateDisplay}}</text>
-                        </view>
-                        <view wx:if="{{item.description}}" class="meta-item description-item">
-                          <text>{{item.description}}</text>
                         </view>
                       </view>
                     </view>

@@ -1,5 +1,5 @@
 import { createId } from '@paralleldrive/cuid2'
-import { and, eq } from 'drizzle-orm'
+import { and, eq, isNull } from 'drizzle-orm'
 import { mkdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import { db } from '../../db/client.js'
@@ -62,7 +62,9 @@ export const workspaceService = {
       with: {
         projects: {
           with: {
-            tasks: true,
+            tasks: {
+              where: isNull(Task.deletedAt),
+            },
           },
         },
       },

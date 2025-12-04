@@ -33,9 +33,9 @@
   <t-date-time-picker
     title="选择截止时间"
     visible="{{dueDateVisible}}"
-    mode="minute"
+    mode="date"
     defaultValue="{{dueDate}}"
-    format="YYYY-MM-DD HH:mm"
+    format="YYYY-MM-DD"
     bindchange="onDueDateChange"
     bindcancel="hideDueDatePicker"
   />

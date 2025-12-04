@@ -111,8 +111,8 @@ Page({
         title,
         description,
         category,
-        startDate: new Date(startDate).toISOString(),
-        endDate: endDate ? new Date(endDate).toISOString() : undefined,
+        startDate: dayjs(startDate).startOf('day').toISOString(),
+        endDate: endDate ? dayjs(endDate).endOf('day').toISOString() : undefined,
       }
 
       const res = await createProject(payload)

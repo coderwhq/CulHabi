@@ -9,7 +9,7 @@ Page({
     title: '',
     description: '',
     points: 0,
-    dueDate: '',
+    dueDate: dayjs().format('YYYY-MM-DD'),
     repeatRule: 'NONE',
     repeatRuleLabel: '不重复',
     dueDateVisible: false,
@@ -89,7 +89,7 @@ Page({
         title,
         description,
         points: Number(points),
-        dueDate: dueDate ? new Date(dueDate).toISOString() : undefined,
+        dueDate: dueDate ? dayjs(dueDate).startOf('day').toISOString() : undefined,
         repeatRule,
       }
 

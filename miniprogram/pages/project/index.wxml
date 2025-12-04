@@ -10,7 +10,7 @@
         <view>Library</view>
       </view>
       <view class="create-btn" bindtap="handleCreate">
-        <text>+ Create New</text>
+        <text>+ 创建新项目</text>
       </view>
     </view>
 
@@ -55,8 +55,8 @@
       </block>
       
       <!-- Promo Card -->
-      <view class="promo-card">
-        <view class="promo-content">
+      <!-- <view class="promo-card"> -->
+        <!-- <view class="promo-content">
           <view class="promo-header">
             <view class="promo-title">
               <view>Unlock AI</view>
@@ -68,12 +68,12 @@
           <button class="upgrade-btn" bindtap="handleUpgrade">
             Upgrade Now
           </button>
-        </view>
+        </view> -->
               
         <!-- Abstract Shapes -->
-        <view class="shape shape-top"></view>
-        <view class="shape shape-bottom"></view>
-      </view>
+        <!-- <view class="shape shape-top"></view>
+        <view class="shape shape-bottom"></view> -->
+      <!-- </view> -->
     </view>
   </view>
 </view>

@@ -84,7 +84,7 @@
               <!-- Points Badge -->
               <view class="points-badge {{item.status === 'DONE' ? 'done-badge' : ''}}">
                 <text class="points-val">{{item.points}}</text>
-                <text class="points-label">PTS</text>
+                <text class="points-label">积分</text>
               </view>
             </view>
           </view>
@@ -93,7 +93,7 @@
         <!-- Add Task Placeholder -->
         <view class="add-task-placeholder" bindtap="handleAddTask">
           <t-icon name="add" size="20" />
-          <text>Add Task</text>
+          <text>创建新任务</text>
         </view>
       </view>
     </view>
@@ -102,7 +102,7 @@
     <view class="fab-container">
       <view class="fab-btn" bindtap="handleAddTask">
         <t-icon name="add" size="20" color="#fff" />
-        <text>New Task</text>
+        <text>创建新任务</text>
       </view>
     </view>
   </block>

@@ -100,7 +100,7 @@
                 </view>
                 <view class="points-badge {{item.status === 'DONE' ? 'done-badge' : ''}}">
                   <text class="points-val">{{item.points}}</text>
-                  <text class="points-label">PTS</text>
+                  <text class="points-label">积分</text>
                 </view>
               </view>
             </view>

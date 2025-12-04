@@ -385,10 +385,8 @@
   border: 1px solid var(--gray-100);
   box-sizing: border-box;
   border-radius: 32rpx;
-  padding: 22rpx 20rpx;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+  padding: 24rpx 22rpx;
+  display: block;
   box-shadow: 0 10rpx 24rpx rgba(0, 0, 0, 0.04);
   transition: transform 0.2s ease, box-shadow 0.2s ease;
   width: 100%;
@@ -405,25 +403,49 @@
   opacity: 0.7;
 }
 
+.task-content {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18rpx;
+}
+
 .task-left {
   display: flex;
   align-items: center;
   gap: 16rpx;
 }
 
-.task-check {
+.task-main {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  flex: 1;
+}
+
+.checkbox {
   width: 34rpx;
   height: 34rpx;
   border-radius: 50%;
   border: 2rpx solid var(--gray-300);
-  display: grid;
-  place-items: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: #fff;
 }
 
-.task-check.checked {
-  background: var(--brand-dark);
-  border-color: var(--brand-dark);
+.checkbox.checked {
+  background: var(--brand-green);
+  border-color: var(--brand-green);
   color: #fff;
+}
+
+.task-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
 }
 
 .task-title {
@@ -438,11 +460,24 @@
   color: var(--gray-400);
 }
 
-.task-sub {
-  display: block;
-  margin-top: 4rpx;
+.task-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  color: #9CA3AF;
+  font-size: 12px;
+}
+
+.meta-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.description-item text {
+  line-height: 1.4;
   color: var(--gray-400);
-  font-size: 24rpx;
 }
 
 .points-badge {
@@ -457,7 +492,7 @@
   transition: all 0.3s;
 }
 
-.points-badge .done-badge {
+.points-badge.done-badge {
   background-color: #E5E7EB;
   filter: grayscale(100%);
   opacity: 0.5;

@@ -84,23 +84,39 @@
                 wx:key="id"
                 class="task-card {{item.status === 'DONE' ? 'done' : ''}}"
               >
-                <view class="task-left">
-                  <view
-                    class="task-check {{item.status === 'DONE' ? 'checked' : ''}}"
-                    bindtap="onTaskCheckTap"
-                    data-task-id="{{item.id}}"
-                    data-task-status="{{item.status}}"
-                  >
-                    <t-icon wx:if="{{item.status === 'DONE'}}" name="check" size="12" />
+                <view class="task-content">
+                  <view class="task-main">
+                    <view
+                      class="checkbox {{item.status === 'DONE' ? 'checked' : ''}}"
+                      bindtap="onTaskCheckTap"
+                      data-task-id="{{item.id}}"
+                      data-task-status="{{item.status}}"
+                    >
+                      <t-icon wx:if="{{item.status === 'DONE'}}" name="check" size="12" />
+                    </view>
+
+                    <view class="task-info">
+                      <view class="task-title {{item.status === 'DONE' ? 'line' : ''}}">{{item.title}}</view>
+                      <view class="task-meta">
+                        <view wx:if="{{item.repeatRuleLabel}}" class="meta-item">
+                          <t-icon name="refresh" size="12" />
+                          <text>{{item.repeatRuleLabel}}</text>
+                        </view>
+                        <view wx:if="{{item.dueDateDisplay}}" class="meta-item">
+                          <t-icon name="calendar" size="12" />
+                          <text>{{item.dueDateDisplay}}</text>
+                        </view>
+                        <view wx:if="{{item.description}}" class="meta-item description-item">
+                          <text>{{item.description}}</text>
+                        </view>
+                      </view>
+                    </view>
                   </view>
-                  <view>
-                    <text class="task-title {{item.status === 'DONE' ? 'line' : ''}}">{{item.title}}</text>
-                    <text wx:if="{{item.dueDateDisplay}}" class="task-sub">{{item.dueDateDisplay}}</text>
+
+                  <view class="points-badge {{item.status === 'DONE' ? 'done-badge' : ''}}">
+                    <text class="points-val">{{item.points}}</text>
+                    <text class="points-label">积分</text>
                   </view>
-                </view>
-                <view class="points-badge {{item.status === 'DONE' ? 'done-badge' : ''}}">
-                  <text class="points-val">{{item.points}}</text>
-                  <text class="points-label">积分</text>
                 </view>
               </view>
             </view>

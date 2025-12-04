@@ -177,35 +177,32 @@
 
 .task-content {
   display: flex;
+  align-items: center;
   justify-content: space-between;
-  align-items: flex-start;
-  position: relative;
-  z-index: 10;
+  gap: 18rpx;
 }
 
 .task-main {
   display: flex;
-  gap: 16px;
-  align-items: flex-start;
+  align-items: center;
+  gap: 16rpx;
   flex: 1;
 }
 
 .checkbox {
-  margin-top: 4px;
-  width: 24px;
-  height: 24px;
+  width: 34rpx;
+  height: 34rpx;
   border-radius: 50%;
-  border: 2px solid #D1D5DB;
+  border: 2rpx solid var(--gray-300);
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.3s;
   flex-shrink: 0;
-  background-color: #FFFFFF;
-
+  background: #fff;
   &.checked {
-    background-color: #1F2937; // Brand Black
-    border-color: #1F2937;
+    background: var(--brand-green);
+    border-color: var(--brand-green);
+    color: #fff;
   }
 }
 
@@ -228,6 +225,9 @@
 }
 
 .task-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   gap: 12px;
   color: #9CA3AF;
   font-size: 12px;
@@ -237,7 +237,11 @@
   display: flex;
   align-items: center;
   gap: 4px;
-  padding: 2px;
+}
+
+.description-item text {
+  line-height: 1.4;
+  color: var(--gray-400);
 }
 
 .points-badge {
@@ -248,9 +252,8 @@
   align-items: center;
   justify-content: center;
   min-width: 50px;
-  background-color: #F2E86D; // Brand Yellow
+  background-color: #F2E86D;
   transition: all 0.3s;
-
   &.done-badge {
     background-color: #E5E7EB;
     filter: grayscale(100%);

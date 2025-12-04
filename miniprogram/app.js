@@ -13,6 +13,25 @@ const weekdayLabelMap = {
   SAT: '星期六',
 }
 
+const categoryLabelMap = {
+  HEALTH: '健康',
+  EDUCATION: '学习',
+  ENTERTAINMENT: '娱乐',
+  OTHER: '其他',
+}
+
+const repeatRuleLabelMap = {
+  NONE: '不重复',
+  DAILY: '每天',
+  MON: '每周一',
+  TUE: '每周二',
+  WED: '每周三',
+  THU: '每周四',
+  FRI: '每周五',
+  SAT: '每周六',
+  SUN: '每周日',
+}
+
 App({
   async onLaunch() {
     const token = wx.getStorageSync('access_token')
@@ -53,6 +72,8 @@ App({
     currentChild: null,
     weekdayEnumList,
     weekdayLabelMap,
+    categoryLabelMap,
+    repeatRuleLabelMap,
   },
   /** 全局事件总线 */
   eventBus: createBus(),

@@ -70,12 +70,16 @@
                     {{item.title}}
                   </view>
                   <view class="task-meta">
-                    <view wx:if="{{item.description}}" class="meta-item">
-                      <text>{{item.description}}</text>
+                    <view wx:if="{{item.repeatRuleLabel}}" class="meta-item">
+                      <t-icon name="refresh" size="12" />
+                      <text>{{item.repeatRuleLabel}}</text>
                     </view>
                     <view wx:if="{{item.dueDateDisplay}}" class="meta-item">
                       <t-icon name="calendar" size="12" />
                       <text>{{item.dueDateDisplay}}</text>
+                    </view>
+                    <view wx:if="{{item.description}}" class="meta-item description-item">
+                      <text>{{item.description}}</text>
                     </view>
                   </view>
                 </view>

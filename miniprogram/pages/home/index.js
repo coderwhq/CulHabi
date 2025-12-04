@@ -7,11 +7,14 @@ const app = getApp()
 const deriveChildDisplayName = (child = {}) =>
   child._displayName || child.name || child.nickName || child.childName || '选择孩子'
 
-const categoryLabelMap = {
-  HEALTH: '健康',
-  EDUCATION: '学习',
-  ENTERTAINMENT: '娱乐',
-  OTHER: '其他',
+const formatRepeatRule = (value) => {
+  const map = app?.globalData?.repeatRuleLabelMap || {}
+  return map[value] || '不重复'
+}
+
+const formatCategoryLabel = (value) => {
+  const map = app?.globalData?.categoryLabelMap || {}
+  return map[value] || '其他'
 }
 
 const formatDateToDay = (value) => {
@@ -135,7 +138,7 @@ Page({
       const projectsRaw = Array.isArray(workspace.projects) ? workspace.projects : []
       const projects = projectsRaw.map((project) => ({
         ...project,
-        categoryLabel: categoryLabelMap[project.category] || '其他',
+        categoryLabel: formatCategoryLabel(project.category),
       }))
       const tasks = []
       projectsRaw.forEach((project) => {
@@ -144,9 +147,10 @@ Page({
           tasks.push({
             ...task,
             dueDateDisplay: formatDateToDay(task.dueDate),
+            repeatRuleLabel: formatRepeatRule(task.repeatRule),
             projectTitle: project.title,
             projectCategory: project.category,
-            projectCategoryLabel: categoryLabelMap[project.category] || '其他',
+            projectCategoryLabel: formatCategoryLabel(project.category),
           })
         })
       })

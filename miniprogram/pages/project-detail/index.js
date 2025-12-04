@@ -3,6 +3,11 @@ import dayjs from 'dayjs'
 
 const app = getApp()
 
+const formatRepeatRule = (value) => {
+  const map = app?.globalData?.repeatRuleLabelMap || {}
+  return map[value] || '不重复'
+}
+
 Page({
   data: {
     project: null,
@@ -71,7 +76,8 @@ Page({
       }
       return {
         ...task,
-        dueDateDisplay
+        dueDateDisplay,
+        repeatRuleLabel: formatRepeatRule(task.repeatRule)
       }
     })
   },

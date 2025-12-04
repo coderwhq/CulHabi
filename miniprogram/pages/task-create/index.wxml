@@ -1,0 +1,42 @@
+<view class="page">
+  <nav titleText="创建任务" leftType="back" />
+  <view class="form-container">
+    <t-input label="任务名称" placeholder="请输入任务名称" value="{{title}}" bind:change="onTitleChange" />
+    <t-textarea label="描述" placeholder="请输入描述（选填）" value="{{description}}" bind:change="onDescriptionChange" />
+    
+    <t-cell title="奖励积分">
+      <t-stepper value="{{points}}" min="0" theme="filled" bind:change="onPointsChange" slot="note" />
+    </t-cell>
+
+    <t-cell title="截止时间" note="{{dueDate || '选填'}}" arrow hover bind:click="onDueDatePicker" />
+    
+    <t-cell title="重复规则" note="{{repeatRuleLabel || '不重复'}}" arrow hover bind:click="onRepeatRulePicker" />
+
+    <view class="submit-btn">
+      <t-button theme="primary" size="large" block t-class="btn-submit" bind:tap="handleSubmit" loading="{{submitting}}">创建任务</t-button>
+    </view>
+  </view>
+
+  <t-picker
+    visible="{{repeatRuleVisible}}"
+    value="{{[repeatRule]}}"
+    title="选择重复规则"
+    cancelBtn="取消"
+    confirmBtn="确认"
+    bindchange="onRepeatRuleChange"
+    bindpick="onColumnChange"
+    bindcancel="onRepeatRuleCancel"
+  >
+    <t-picker-item options="{{repeatRules}}" />
+  </t-picker>
+
+  <t-date-time-picker
+    title="选择截止时间"
+    visible="{{dueDateVisible}}"
+    mode="minute"
+    defaultValue="{{dueDate}}"
+    format="YYYY-MM-DD HH:mm"
+    bindchange="onDueDateChange"
+    bindcancel="hideDueDatePicker"
+  />
+</view>

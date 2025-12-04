@@ -1,6 +1,8 @@
 import { getProjectById, updateTaskStatus } from '../../api/project'
 import dayjs from 'dayjs'
 
+const app = getApp()
+
 Page({
   data: {
     project: null,
@@ -15,6 +17,20 @@ Page({
     if (id) {
       this.projectId = id
       this.fetchProjectDetails(id)
+    }
+
+    this.taskCreatedListener = () => {
+      if (this.projectId) {
+        this.fetchProjectDetails(this.projectId, true)
+      }
+    }
+    if (app.eventBus) {
+      app.eventBus.on('task-created', this.taskCreatedListener)
+    }
+  },
+  onUnload() {
+    if (app.eventBus && this.taskCreatedListener) {
+      app.eventBus.off('task-created', this.taskCreatedListener)
     }
   },
   async fetchProjectDetails(id, silent = false) {
@@ -111,9 +127,8 @@ Page({
     }
   },
   handleAddTask() {
-    wx.showToast({
-      title: 'Add Task Feature Coming Soon',
-      icon: 'none'
+    wx.navigateTo({
+      url: `/pages/task-create/index?projectId=${this.projectId}`,
     })
   }
 })

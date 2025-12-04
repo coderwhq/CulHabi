@@ -11,13 +11,19 @@ Page({
     this.childListener = (child) => {
       this.fetchProjects(child)
     }
+    this.projectCreatedListener = () => {
+      const currentChild = app.globalData.currentChild
+      this.fetchProjects(currentChild)
+    }
     if (app.eventBus) {
       app.eventBus.on('current-child-updated', this.childListener)
+      app.eventBus.on('project-created', this.projectCreatedListener)
     }
   },
   onUnload() {
-    if (app.eventBus && this.childListener) {
-      app.eventBus.off('current-child-updated', this.childListener)
+    if (app.eventBus) {
+      if (this.childListener) app.eventBus.off('current-child-updated', this.childListener)
+      if (this.projectCreatedListener) app.eventBus.off('project-created', this.projectCreatedListener)
     }
   },
   onShow() {
@@ -40,6 +46,7 @@ Page({
       const res = await getWorkspaceByChildId(child.id)
       if (res.data.success && res.data.data) {
         const workspace = res.data.data
+        this.workspaceId = workspace.id
         this.setData({
           projects: workspace.projects || []
         })
@@ -55,9 +62,15 @@ Page({
     }
   },
   handleCreate() {
-    wx.showToast({
-      title: 'Create New Project',
-      icon: 'none'
+    if (!this.workspaceId) {
+      wx.showToast({
+        title: '未找到工作区',
+        icon: 'none'
+      })
+      return
+    }
+    wx.navigateTo({
+      url: `/pages/project-create/index?workspaceId=${this.workspaceId}`,
     })
   },
   handleProjectClick(e) {

@@ -5,6 +5,8 @@
     "pages/login/index",
     "pages/project/index",
     "pages/project-detail/index",
+    "pages/project-create/index",
+    "pages/task-create/index",
     "pages/child-add/index",
     "pages/chat/index"
   ],

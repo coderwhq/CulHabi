@@ -1,0 +1,49 @@
+<view class="page">
+  <nav titleText="创建计划" leftType="back" />
+  <view class="form-container">
+    <t-input label="计划名称" placeholder="请输入计划名称" value="{{title}}" bind:change="onTitleChange" />
+    <t-textarea label="描述" placeholder="请输入描述（选填）" value="{{description}}" bind:change="onDescriptionChange" />
+    
+    <t-cell title="分类" note="{{categoryLabel || '请选择'}}" arrow hover bind:click="onCategoryPicker" />
+    
+    <t-cell title="开始日期" note="{{startDate || '请选择'}}" arrow hover bind:click="onStartDatePicker" />
+    <t-cell title="结束日期" note="{{endDate || '选填'}}" arrow hover bind:click="onEndDatePicker" />
+
+    <view class="submit-btn">
+      <t-button theme="primary" size="large" block t-class="btn-submit" bind:tap="handleSubmit" loading="{{submitting}}">创建计划</t-button>
+    </view>
+  </view>
+
+  <t-picker
+    visible="{{categoryVisible}}"
+    value="{{[category]}}"
+    title="选择分类"
+    cancelBtn="取消"
+    confirmBtn="确认"
+    bindchange="onCategoryChange"
+    bindpick="onColumnChange"
+    bindcancel="onCategoryCancel"
+  >
+    <t-picker-item options="{{categories}}" />
+  </t-picker>
+
+  <t-date-time-picker
+    title="选择开始日期"
+    visible="{{startDateVisible}}"
+    mode="date"
+    defaultValue="{{startDate}}"
+    format="YYYY-MM-DD"
+    bindchange="onStartDateChange"
+    bindcancel="hideStartDatePicker"
+  />
+
+  <t-date-time-picker
+    title="选择结束日期"
+    visible="{{endDateVisible}}"
+    mode="date"
+    defaultValue="{{endDate}}"
+    format="YYYY-MM-DD"
+    bindchange="onEndDateChange"
+    bindcancel="hideEndDatePicker"
+  />
+</view>

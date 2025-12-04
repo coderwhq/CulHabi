@@ -1,6 +1,6 @@
 <view class="page">
   <!-- Navbar -->
-  <nav titleText="任务详情" leftType="back" />
+  <nav titleText="计划详情" leftType="back" />
 
   <view wx:if="{{loading}}" class="loading-container">
     <t-loading theme="circular" size="40rpx" text="加载中..." />

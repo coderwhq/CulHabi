@@ -4,6 +4,10 @@ export const getProjectById = (id) => {
   return request(`/project/${id}`, 'GET');
 };
 
+export const createProject = (data) => {
+  return request('/project', 'POST', data);
+};
+
 export const createTask = (projectId, data) => {
   return request(`/project/${projectId}/tasks`, 'POST', data);
 };

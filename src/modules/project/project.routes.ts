@@ -57,10 +57,10 @@ projectRoutes.openapi(
     const data = c.req.valid('json')
     try {
       const project = await projectService.create(data)
-      if (!project) throw new Error('创建项目失败')
-      return c.json(successResponse(project, '项目创建成功'), 201)
+      if (!project) throw new Error('创建计划失败')
+      return c.json(successResponse(project, '计划创建成功'), 201)
     } catch (error) {
-      const message = error instanceof Error ? error.message : '创建项目失败'
+      const message = error instanceof Error ? error.message : '创建计划失败'
       return c.json(errorResponse(message), 400)
     }
   }
@@ -140,7 +140,7 @@ projectRoutes.openapi(
     const { id } = c.req.valid('param')
     const project = await projectService.findById(id)
     if (!project) {
-      return c.json(errorResponse('项目未找到'), 404)
+      return c.json(errorResponse('计划未找到'), 404)
     }
     return c.json(successResponse(project))
   }
@@ -196,9 +196,9 @@ projectRoutes.openapi(
     const data = c.req.valid('json')
     const project = await projectService.update(id, data)
     if (!project) {
-      return c.json(errorResponse('项目未找到'), 404)
+      return c.json(errorResponse('计划未找到'), 404)
     }
-    return c.json(successResponse(project, '项目更新成功'))
+    return c.json(successResponse(project, '计划更新成功'))
   }
 )
 
@@ -256,7 +256,7 @@ projectRoutes.openapi(
     // Verify project exists
     const project = await projectService.findById(id)
     if (!project) {
-      return c.json(errorResponse('项目未找到'), 404)
+      return c.json(errorResponse('计划未找到'), 404)
     }
 
     const task = await projectService.createTask(id, data)

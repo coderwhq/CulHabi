@@ -10,7 +10,7 @@
         <view>Library</view>
       </view>
       <view class="create-btn" bindtap="handleCreate">
-        <text>+ 创建新项目</text>
+        <text>+ 创建新计划</text>
       </view>
     </view>
 
@@ -22,7 +22,7 @@
 
       <block wx:else>
         <view wx:if="{{projects.length === 0}}" class="empty-state">
-          <text>暂无习惯，快去创建吧！</text>
+          <text>暂无计划，快去创建吧！</text>
         </view>
 
         <block wx:for="{{projects}}" wx:key="id">

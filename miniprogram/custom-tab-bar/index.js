@@ -13,7 +13,7 @@ Component({
       },
       {
         value: 'project',
-        label: '项目',
+        label: '计划',
         icon: 'layers',
         url: '/pages/project/index'
       },

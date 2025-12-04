@@ -7,7 +7,7 @@
 
       <view wx:if="{{!child}}" class="empty-card">
         <text class="empty-title">请选择一个孩子</text>
-        <text class="empty-sub">在左上角选择孩子后，将展示对应的项目和任务</text>
+        <text class="empty-sub">在左上角选择孩子后，将展示对应的计划和任务</text>
       </view>
 
       <block wx:elif="{{loading}}">
@@ -45,7 +45,7 @@
           </view>
           <scroll-view class="projects-scroll" scroll-x>
             <view class="projects-row">
-              <view wx:if="{{!projects.length}}" class="project-card empty">暂无项目</view>
+              <view wx:if="{{!projects.length}}" class="project-card empty">暂无计划</view>
               <view
                 wx:for="{{projects}}"
                 wx:key="id"
@@ -76,7 +76,7 @@
           <view class="tasks-area">
             <view wx:if="{{!tasks.length}}" class="empty-card small stable-empty">
               <text class="empty-title">今天还没有任务</text>
-              <text class="empty-sub">添加项目或任务后会出现在这里</text>
+              <text class="empty-sub">添加计划或任务后会出现在这里</text>
             </view>
             <view wx:else class="tasks">
               <view

@@ -3,6 +3,7 @@
     "pages/home/index",
     "pages/my/index",
     "pages/login/index",
+    "pages/project/index",
     "pages/child-add/index",
     "pages/chat/index"
   ],
@@ -21,6 +22,9 @@
     "list": [
       {
         "pagePath": "pages/home/index"
+      },
+      {
+        "pagePath": "pages/project/index"
       },
       {
         "pagePath": "pages/chat/index"

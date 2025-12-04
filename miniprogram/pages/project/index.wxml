@@ -1,0 +1,7 @@
+<!--index.wxml-->
+<view class="page">
+  <nav titleText="对话" leftType="selector" />
+  <view class="input-group">
+    测试
+  </view>
+</view>

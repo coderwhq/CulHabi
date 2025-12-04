@@ -12,6 +12,12 @@ Component({
         url: '/pages/home/index'
       },
       {
+        value: 'project',
+        label: '项目',
+        icon: 'layers',
+        url: '/pages/project/index'
+      },
+      {
         value: 'chat',
         label: '消息',
         icon: 'chat',

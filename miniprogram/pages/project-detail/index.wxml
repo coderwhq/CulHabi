@@ -1,0 +1,109 @@
+<view class="page">
+  <!-- Navbar -->
+  <nav titleText="任务详情" leftType="back" />
+
+  <view wx:if="{{loading}}" class="loading-container">
+    <t-loading theme="circular" size="40rpx" text="加载中..." />
+  </view>
+
+  <block wx:else>
+    <view class="content animate-slide-in">
+      <!-- Hero Header -->
+      <view class="hero-header">
+        <view class="relative z-10">
+          <view class="category-tag">
+            {{project.category}}
+          </view>
+          <view class="project-title">
+            {{project.title}}
+          </view>
+          <view class="project-desc">
+            {{project.description || "Consistent small steps lead to big changes."}}
+          </view>
+
+          <!-- Stats Row -->
+          <view class="stats-row">
+            <view class="stat-item bg-yellow">
+              <t-icon name="trophy" size="16" color="#d97706" />
+              <text class="stat-text">{{earnedPoints}} / {{totalPoints}} pts</text>
+            </view>
+            <view class="stat-item bg-white">
+              <t-icon name="calendar" size="16" color="#9ca3af" />
+              <text class="stat-text text-gray">Daily</text>
+            </view>
+          </view>
+        </view>
+
+        <!-- Decorative Blob -->
+        <view class="blob"></view>
+      </view>
+
+      <!-- Progress Bar -->
+      <view class="progress-section">
+        <view class="progress-header">
+          <text>Progress</text>
+          <text>{{progress}}%</text>
+        </view>
+        <view class="progress-track">
+          <view class="progress-fill" style="width: {{progress}}%"></view>
+        </view>
+      </view>
+
+      <!-- Tasks List -->
+      <view class="tasks-list">
+        <block wx:for="{{tasks}}" wx:key="id">
+          <view 
+            class="task-card {{item.status === 'DONE' ? 'done' : ''}}" 
+            data-id="{{item.id}}" 
+            bindtap="handleToggleTask"
+          >
+            <view class="task-content">
+              <view class="task-main">
+                <!-- Checkbox -->
+                <view class="checkbox {{item.status === 'DONE' ? 'checked' : ''}}">
+                  <t-icon wx:if="{{item.status === 'DONE'}}" name="check" size="14" color="#fff" />
+                </view>
+
+                <!-- Text Info -->
+                <view class="task-info">
+                  <view class="task-title {{item.status === 'DONE' ? 'done-text' : ''}}">
+                    {{item.title}}
+                  </view>
+                  <view class="task-meta">
+                    <view wx:if="{{item.dueTime}}" class="meta-item">
+                      <t-icon name="time" size="12" />
+                      <text>{{item.dueTime}}</text>
+                    </view>
+                    <view wx:if="{{item.description}}" class="meta-item">
+                      <text>• {{item.description}}</text>
+                    </view>
+                  </view>
+                </view>
+              </view>
+
+              <!-- Points Badge -->
+              <view class="points-badge {{item.status === 'DONE' ? 'done-badge' : ''}}">
+                <text class="points-val">{{item.points}}</text>
+                <text class="points-label">PTS</text>
+              </view>
+            </view>
+          </view>
+        </block>
+
+        <!-- Add Task Placeholder -->
+        <view class="add-task-placeholder" bindtap="handleAddTask">
+          <t-icon name="add" size="20" />
+          <text>Add Task</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- Floating Action Button -->
+    <view class="fab-container">
+      <view class="fab-btn" bindtap="handleAddTask">
+        <t-icon name="add" size="20" color="#fff" />
+        <text>New Task</text>
+      </view>
+    </view>
+  </block>
+</view>

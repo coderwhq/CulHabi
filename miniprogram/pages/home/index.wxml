@@ -98,9 +98,9 @@
                     <text wx:if="{{item.dueDate}}" class="task-sub">{{item.dueDate}}</text>
                   </view>
                 </view>
-                <view wx:if="{{item.status !== 'DONE'}}" class="task-points">
-                  <t-icon name="fire" size="14" class="task-fire" />
-                  <text class="task-points__val">{{item.points || 0}}</text>
+                <view class="points-badge {{item.status === 'DONE' ? 'done-badge' : ''}}">
+                  <text class="points-val">{{item.points}}</text>
+                  <text class="points-label">PTS</text>
                 </view>
               </view>
             </view>

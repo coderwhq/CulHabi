@@ -1,7 +1,79 @@
 <!--index.wxml-->
 <view class="page">
-  <nav titleText="对话" leftType="selector" />
-  <view class="input-group">
-    测试
+  <nav titleText="" leftType="selector" />
+  <view class="project-container animate-fade-in">
+    
+    <!-- Header -->
+    <view class="header">
+      <view class="header-title">
+        <view>Habit</view>
+        <view>Library</view>
+      </view>
+      <view class="create-btn" bindtap="handleCreate">
+        <text>+ Create New</text>
+      </view>
+    </view>
+
+    <!-- Project List -->
+    <view class="project-list">
+      <view wx:if="{{loading}}" class="loading-container">
+        <t-loading theme="circular" size="40rpx" text="加载中..." />
+      </view>
+
+      <block wx:else>
+        <view wx:if="{{projects.length === 0}}" class="empty-state">
+          <text>暂无习惯，快去创建吧！</text>
+        </view>
+
+        <block wx:for="{{projects}}" wx:key="id">
+          <view class="project-card" data-id="{{item.id}}" bindtap="handleProjectClick">
+            
+            <view class="card-content">
+              <view class="icon-wrapper">
+                <text wx:if="{{item.category === 'HEALTH'}}">🍎</text>
+                <text wx:elif="{{item.category === 'EDUCATION'}}">📚</text>
+                <text wx:elif="{{item.category === 'ENTERTAINMENT'}}">🎨</text>
+                <text wx:else>✨</text>
+              </view>
+              <view class="text-content">
+                <view class="card-title">{{item.title}}</view>
+                <view class="card-desc">{{item.description || 'Keep up the good work!'}}</view>
+                <view class="tags">
+                  <view class="tag">{{item.category}}</view>
+                </view>
+              </view>
+            </view>
+
+            <view class="arrow-btn">
+              <t-icon name="arrow-right" size="16" color="#D1D5DB" />
+            </view>
+            
+            <!-- Decorative blob -->
+            <view class="blob"></view>
+          </view>
+        </block>
+      </block>
+      
+      <!-- Promo Card -->
+      <view class="promo-card">
+        <view class="promo-content">
+          <view class="promo-header">
+            <view class="promo-title">
+              <view>Unlock AI</view>
+              <view>Insights</view>
+            </view>
+            <view class="pro-badge">PRO</view>
+          </view>
+          <view class="promo-desc">Get personalized analysis of your child's growth patterns based on psychology.</view>
+          <button class="upgrade-btn" bindtap="handleUpgrade">
+            Upgrade Now
+          </button>
+        </view>
+              
+        <!-- Abstract Shapes -->
+        <view class="shape shape-top"></view>
+        <view class="shape shape-bottom"></view>
+      </view>
+    </view>
   </view>
 </view>

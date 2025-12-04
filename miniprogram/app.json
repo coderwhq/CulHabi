@@ -4,6 +4,7 @@
     "pages/my/index",
     "pages/login/index",
     "pages/project/index",
+    "pages/project-detail/index",
     "pages/child-add/index",
     "pages/chat/index"
   ],

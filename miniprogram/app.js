@@ -1,4 +1,5 @@
 // app.js
+import request from '~/api/request'
 import createBus from './utils/eventBus'
 
 const weekdayEnumList = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT']
@@ -13,10 +14,37 @@ const weekdayLabelMap = {
 }
 
 App({
-  onLaunch() {
+  async onLaunch() {
     const token = wx.getStorageSync('access_token')
     if (!token) {
       wx.switchTab({ url: '/pages/my/index' })
+      return
+    } else {
+      await this.fetchChildrenOnLaunch()
+    }
+  },
+  async fetchChildrenOnLaunch() {
+    try {
+      const res = await request('/child', 'GET')
+      const children = res?.data?.data?.list || []
+      this.globalData.children = children
+      if (this.eventBus) {
+        this.eventBus.emit('children-updated', children)
+      }
+      if (children.length) {
+        const first = children[0]
+        this.globalData.currentChild = first
+        if (this.eventBus) {
+          this.eventBus.emit('current-child-updated', first)
+        }
+      } else {
+        this.globalData.currentChild = null
+        if (this.eventBus) {
+          this.eventBus.emit('current-child-updated', null)
+        }
+      }
+    } catch (err) {
+      console.error('获取孩子列表失败', err)
     }
   },
   globalData: {

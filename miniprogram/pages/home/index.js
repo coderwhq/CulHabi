@@ -43,7 +43,6 @@ Page({
   onLoad() {
     this.bindEvents()
     this.syncChild()
-    this.fetchChildrenIfNeeded()
   },
 
   onShow() {
@@ -94,43 +93,6 @@ Page({
         todayTotalTasks: 0,
         todayCompletedTasks: 0,
       })
-    }
-  },
-
-  async fetchChildrenIfNeeded() {
-    const token = wx.getStorageSync('access_token')
-    if (!token) return
-    const existing = app?.globalData?.children || []
-    if (existing.length) {
-      // 如果已有children但没有currentChild，补齐
-      if (!app.globalData.currentChild && existing.length) {
-        const first = existing[0]
-        app.globalData.currentChild = first
-        if (app?.eventBus) {
-          app.eventBus.emit('current-child-updated', first)
-        }
-        this.setChild(first, true)
-      }
-      return
-    }
-    try {
-      const res = await request('/child', 'GET')
-      const children = res?.data?.data?.list || []
-      app.globalData.children = children
-      if (app?.eventBus) {
-        app.eventBus.emit('children-updated', children)
-      }
-      if (children.length) {
-        const first = children[0]
-        app.globalData.currentChild = first
-        if (app?.eventBus) {
-          app.eventBus.emit('current-child-updated', first)
-        }
-        this.setChild(first, true)
-      }
-    } catch (err) {
-      const message = err?.data?.message || '获取孩子列表失败'
-      this.setData({ error: message })
     }
   },
 

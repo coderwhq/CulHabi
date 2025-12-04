@@ -95,7 +95,7 @@
                   </view>
                   <view>
                     <text class="task-title {{item.status === 'DONE' ? 'line' : ''}}">{{item.title}}</text>
-                    <text wx:if="{{item.dueDate}}" class="task-sub">{{item.dueDate}}</text>
+                    <text wx:if="{{item.dueDateDisplay}}" class="task-sub">{{item.dueDateDisplay}}</text>
                   </view>
                 </view>
                 <view class="points-badge {{item.status === 'DONE' ? 'done-badge' : ''}}">

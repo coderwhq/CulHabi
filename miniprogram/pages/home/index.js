@@ -143,6 +143,7 @@ Page({
         projectTasks.forEach((task) => {
           tasks.push({
             ...task,
+            dueDateDisplay: formatDateToDay(task.dueDate),
             projectTitle: project.title,
             projectCategory: project.category,
             projectCategoryLabel: categoryLabelMap[project.category] || '其他',

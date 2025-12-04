@@ -64,13 +64,14 @@ Page({
   },
   processTasks(tasks) {
     return tasks.map(task => {
-      let dueTime = ''
+      let dueDateDisplay = ''
       if (task.dueDate) {
-        dueTime = dayjs(task.dueDate).format('HH:mm')
+        const parsed = dayjs(task.dueDate)
+        dueDateDisplay = parsed.isValid() ? parsed.format('YYYY-MM-DD') : String(task.dueDate).slice(0, 10)
       }
       return {
         ...task,
-        dueTime
+        dueDateDisplay
       }
     })
   },

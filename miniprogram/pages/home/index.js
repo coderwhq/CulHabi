@@ -1,4 +1,5 @@
 import request from '~/api/request'
+import { updateTaskStatus } from '../../api/project'
 
 const dayjs = require('dayjs')
 
@@ -220,12 +221,13 @@ Page({
   async onTaskCheckTap(event) {
     const taskId = event?.currentTarget?.dataset?.taskId
     const status = event?.currentTarget?.dataset?.taskStatus
-    if (!taskId || status === 'DONE') return
+    if (!taskId) return
 
     try {
-      await request(`/project/tasks/${taskId}`, 'PATCH', { status: 'DONE' })
+      const newStatus = status === 'DONE' ? 'IN_PROGRESS' : 'DONE'
+      await updateTaskStatus(taskId, newStatus)
       const updatedAll = (this.data.allTasks || []).map((task) =>
-        task.id === taskId ? { ...task, status: 'DONE' } : task
+        task.id === taskId ? { ...task, status: newStatus } : task
       )
       const tasks = this.getTodayTasksForProject(this.data.selectedProjectId, updatedAll)
       const todayAll = this.getTodayTasksAcrossProjects(updatedAll)

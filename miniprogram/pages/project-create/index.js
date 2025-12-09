@@ -124,7 +124,7 @@ Page({
           if (app.eventBus) {
             app.eventBus.emit('project-created')
           }
-        }, 500)
+        }, 200)
       } else {
         throw new Error(res.data.message || '创建失败')
       }

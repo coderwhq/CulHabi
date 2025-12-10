@@ -1,6 +1,6 @@
 import { createId } from '@paralleldrive/cuid2'
 import { and, eq, isNull } from 'drizzle-orm'
-import { mkdir } from 'node:fs/promises'
+import { copyFile, mkdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import { db } from '../../db/client.js'
 import { Workspace, ParentChild, Project, Task } from '../../db/schema.js'
@@ -32,6 +32,11 @@ export const workspaceService = {
 
     // 创建文件夹
     await mkdir(workspacePath, { recursive: true })
+
+    // 建立CLAUDE.md文件
+    const claudeTemplatePath = join(process.cwd(), 'resources', 'CLAUDE.md')
+    const claudeTargetPath = join(workspacePath, 'CLAUDE.md')
+    await copyFile(claudeTemplatePath, claudeTargetPath)
 
     const newWorkspaceId = createId()
 

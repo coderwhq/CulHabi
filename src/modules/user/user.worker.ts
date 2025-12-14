@@ -1,5 +1,5 @@
 import type { Job } from 'bullmq'
-import { createWorker } from '../../lib/queue.js'
+import { createWorker, createQueue } from '../../lib/queue.js'
 
 export const USER_QUEUE_NAME = 'user-queue'
 
@@ -7,6 +7,8 @@ export interface UserJobData {
   userId: string
   action: 'WELCOME_EMAIL' | 'DELETE_DATA'
 }
+
+export const userQueue = createQueue<UserJobData>(USER_QUEUE_NAME)
 
 export const userWorker = createWorker<UserJobData>(USER_QUEUE_NAME, async (job: Job<UserJobData>) => {
   console.log(`Processing job ${job.id} for user ${job.data.userId}: ${job.data.action}`)

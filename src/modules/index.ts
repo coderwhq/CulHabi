@@ -5,6 +5,7 @@ import { childRoutes } from './child/child.routes.js'
 import { fileRoutes } from './file/file.routes.js'
 import { projectRoutes } from './project/project.routes.js'
 import { workspaceRoutes } from './workspace/workspace.routes.js'
+import { agentRoutes } from './agent/agent.routes.js'
 import { ResponseSchema, successResponse } from '../lib/response.js'
 import type { AuthVariables } from '../lib/auth.js'
 
@@ -21,6 +22,7 @@ routerApp.route('/child', childRoutes)
 routerApp.route('/file', fileRoutes)
 routerApp.route('/workspace', workspaceRoutes)
 routerApp.route('/project', projectRoutes)
+routerApp.route('/agent', agentRoutes)
 
 routerApp.openapi(
   createRoute({

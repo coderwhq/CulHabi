@@ -1,5 +1,28 @@
 import { Queue, Worker, type Processor, type QueueOptions, type WorkerOptions } from 'bullmq'
 import { redis } from './redis.js'
+/**
+ * 统一的任务状态定义
+ * 整个项目只使用这4种状态，不直接暴露BullMQ的内部状态
+ */
+export type JobStatus = 'IDLE' | 'RUNNING' | 'COMPLETED' | 'FAILED'
+
+// 状态常量，避免手误
+export const JOB_STATUS = {
+  IDLE: 'IDLE',
+  RUNNING: 'RUNNING',
+  COMPLETED: 'COMPLETED',
+  FAILED: 'FAILED'
+} as const
+
+// 辅助函数：检查状态
+export const JobStatusHelper = {
+  isRunning: (status: JobStatus): boolean => status === 'RUNNING',
+  isCompleted: (status: JobStatus): boolean => status === 'COMPLETED',
+  isFailed: (status: JobStatus): boolean => status === 'FAILED',
+  isFinished: (status: JobStatus): boolean =>
+    status === 'COMPLETED' || status === 'FAILED',
+  canStart: (status: JobStatus): boolean => status === 'IDLE'
+} as const
 
 export const defaultQueueConfig: QueueOptions = {
   connection: redis,
@@ -9,7 +32,7 @@ export const defaultQueueConfig: QueueOptions = {
       type: 'exponential',
       delay: 1000,
     },
-    removeOnComplete: true,
+    removeOnComplete: 1000,
     removeOnFail: 100, // Keep last 100 failed jobs
   },
 }

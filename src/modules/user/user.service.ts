@@ -2,11 +2,8 @@ import { eq } from 'drizzle-orm'
 import { hash, compare } from 'bcryptjs'
 import { db } from '../../db/client.js'
 import { User } from '../../db/schema.js'
-import { createQueue } from '../../lib/queue.js'
-import { USER_QUEUE_NAME, type UserJobData } from './user.worker.js'
+import { userQueue } from './user.worker.js'
 import type { CreateUserDto, UpdateUserDto, LoginUserDto } from './user.dto.js'
-
-const userQueue = createQueue<UserJobData>(USER_QUEUE_NAME)
 
 export const userService = {
   async create(data: CreateUserDto) {

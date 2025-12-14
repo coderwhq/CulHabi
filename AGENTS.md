@@ -61,6 +61,14 @@
 *   **错误处理**: 使用 `try-catch` 包裹业务逻辑，捕获错误并返回统一格式的错误响应。
 *   **验证**: 利用 `zod-openapi` 的验证机制自动校验 `param`, `query`, `json`。
 
+**Worker (`*.worker.ts`)**:
+*   这是 **可选** 的，不一定每个模块都有
+*   用于处理异步任务（如发送邮件、数据清理）。
+*   定义队列名称常量 (e.g., `USER_QUEUE_NAME`)。
+*   定义 Job 数据接口 (e.g., `UserJobData`)。
+*   使用 `createQueue` 创建队列实例并导出。
+*   使用 `createWorker` 创建 Worker 实例并定义处理逻辑。
+
 #### 3.3 接口响应规范 (API Response)
 所有接口必须返回统一的 JSON 格式，使用 `src/lib/response.ts` 中的工具函数：
 

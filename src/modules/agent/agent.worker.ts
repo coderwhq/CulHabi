@@ -10,6 +10,8 @@ import { getWorkspaceBaseDir } from '../../lib/workspace-config.js'
 import { redis } from '../../lib/redis.js';
 import { type Message, MessageType } from './agent.dto.js'
 import { type BashInput } from '../../lib/agent-sdk.js'
+import { AgentCreateProjectWithTasksSchema } from '../project/project.dto.js'
+import { zodToJsonSchema } from 'zod-to-json-schema'
 
 export const AGENT_QUEUE_NAME = 'agent-queue'
 
@@ -33,13 +35,13 @@ async function checkBashCommand(
     const command = bashinput.command;
 
     // 只允许 srt 命令
-    if (!command.startsWith('srt')) {
+    if (!command.startsWith('date')) {
       return {
-        reason: "Only srt commands are allowed",
+        reason: "Only date commands are allowed. Help to view the current time.",
         hookSpecificOutput: {
           hookEventName: "PreToolUse",
           permissionDecision: "deny",
-          permissionDecisionReason: "Security policy: only srt commands permitted"
+          permissionDecisionReason: "Security policy: only date commands permitted"
         }
       };
     }
@@ -128,6 +130,10 @@ export async function processAgentTask(job: Job<AgentJobData>) {
         },
         resume: sessionId,
         cwd,
+        outputFormat: {
+          type: "json_schema",
+          schema: zodToJsonSchema(AgentCreateProjectWithTasksSchema, { $refStrategy: 'root' })
+        },
         systemPrompt: {
           type: "preset",
           preset: "claude_code",

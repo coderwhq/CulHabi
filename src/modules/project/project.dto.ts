@@ -37,6 +37,7 @@ export const CreateProjectSchema = z.object({
   endDate: z.coerce.date().optional(),
 })
 
+
 export const UpdateProjectSchema = z.object({
   title: z.string().min(1).optional(),
   description: z.string().optional(),
@@ -96,8 +97,22 @@ export const ProjectWithTasksSchema = ProjectSchema.extend({
   tasks: z.array(TaskSchema).default([]),
 })
 
+export const CreateProjectSchemaWithoutWorkspace = CreateProjectSchema.omit({
+  workspaceId: true,
+})
+
+export const AgentCreateProjectWithTasksSchema = CreateProjectSchemaWithoutWorkspace.extend({
+  tasks: z
+    .array(
+      CreateTaskSchema
+    )
+    .default([]),
+})
+
+
 export type ProjectDto = z.infer<typeof ProjectWithTasksSchema>
 export type CreateProjectDto = z.infer<typeof CreateProjectSchema>
+export type CreateProjectWithoutWorkspaceDto = z.infer<typeof CreateProjectSchemaWithoutWorkspace>
 export type UpdateProjectDto = z.infer<typeof UpdateProjectSchema>
 
 export type TaskDto = z.infer<typeof TaskSchema>
@@ -106,3 +121,5 @@ export type UpdateTaskDto = z.infer<typeof UpdateTaskSchema>
 export type UpdateTaskStatusDto = z.infer<typeof UpdateTaskStatusSchema>
 export type DeleteTaskDto = z.infer<typeof DeleteTaskSchema>
 export type ProjectWithTasksDto = z.infer<typeof ProjectWithTasksSchema>
+
+export type CreateProjectWithTasksDto = z.infer<typeof AgentCreateProjectWithTasksSchema>

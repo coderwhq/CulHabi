@@ -1,7 +1,66 @@
 <!--index.wxml-->
 <view class="page">
   <nav titleText="对话" leftType="selector" />
-  <view class="input-group">
-    测试
+  
+  <scroll-view 
+    class="chat-list" 
+    scroll-y 
+    scroll-into-view="{{scrollIntoView}}" 
+    scroll-with-animation
+    enable-flex
+  >
+    <view class="padding-space"></view>
+    <view wx:if="{{!messages.length}}" class="empty-state">
+      <view class="empty-title">还没有对话</view>
+      <view class="empty-sub">输入你想养成的习惯，AI 会给建议</view>
+    </view>
+    <block wx:for="{{messages}}" wx:key="index">
+      <view class="message-item {{item.role === 'user' ? 'user' : 'agent'}}" id="msg-{{index}}">
+        <view class="avatar" wx:if="{{item.role === 'agent'}}">
+          <image src="/assets/images/agent-avatar.png" mode="aspectFill" wx:if="{{false}}" /> <!-- Placeholder for agent avatar if needed -->
+          <view class="avatar-text">AI</view>
+        </view>
+        <view class="content-wrapper">
+          <view class="content">
+            <text user-select>{{item.content}}</text>
+          </view>
+        </view>
+        <view class="avatar" wx:if="{{item.role === 'user'}}">
+           <!-- User avatar -->
+           <open-data type="userAvatarUrl"></open-data>
+        </view>
+      </view>
+    </block>
+    <!-- Loading/Thinking indicator -->
+    <view class="message-item agent" wx:if="{{isLoading && !isStreaming}}">
+      <view class="avatar">
+         <view class="avatar-text">AI</view>
+      </view>
+      <view class="content-wrapper">
+        <view class="content thinking">
+          <view class="dot"></view>
+          <view class="dot"></view>
+          <view class="dot"></view>
+        </view>
+      </view>
+    </view>
+    <view class="padding-space-bottom" id="bottom-anchor"></view>
+  </scroll-view>
+
+  <view class="input-area {{isIphoneX ? 'safe-area' : ''}}">
+    <view class="input-wrapper">
+      <input 
+        class="chat-input" 
+        value="{{inputValue}}" 
+        bindinput="onInput" 
+        bindconfirm="sendMessage" 
+        confirm-type="send" 
+        placeholder="输入你想养成的习惯..." 
+        cursor-spacing="20"
+      />
+      <view class="send-btn {{isInputEmpty ? 'disabled' : ''}}" bindtap="sendMessage">
+        <view class="icon-send"></view>
+      </view>
+    </view>
   </view>
 </view>

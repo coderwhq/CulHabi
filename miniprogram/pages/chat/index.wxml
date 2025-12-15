@@ -19,7 +19,7 @@
         <view class="content-wrapper">
           <block wx:for="{{item.blocks}}" wx:key="id" wx:for-item="block">
             <view wx:if="{{block.type === 'text'}}" class="content text-block">
-              <rich-text nodes="{{block.nodes}}" user-select></rich-text>
+              <towxml class="towxml-content" nodes="{{block.nodes}}" />
             </view>
             <view wx:elif="{{block.type === 'tool-group'}}" class="content tool-group">
               <view class="tool-call-header" data-id="{{block.id}}" data-expandable="true" bindtap="toggleBlock">
@@ -48,7 +48,7 @@
       </view>
     </block>
     <!-- Loading/Thinking indicator -->
-    <view class="message-item agent" wx:if="{{isLoading && !isStreaming}}">
+    <view class="message-item agent" wx:if="{{isLoading}}">
       <view class="content-wrapper">
         <view class="content thinking">
           <view class="dot"></view>

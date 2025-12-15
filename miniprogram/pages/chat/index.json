@@ -1,7 +1,8 @@
 {
   "navigationStyle": "custom",
   "usingComponents": {
-    "nav": "/components/nav/index"
+    "nav": "/components/nav/index",
+    "towxml":"/towxml/towxml"
   },
   "navigationBarTitleText": "对话"
 }

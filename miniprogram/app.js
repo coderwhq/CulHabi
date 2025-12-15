@@ -77,4 +77,5 @@ App({
   },
   /** 全局事件总线 */
   eventBus: createBus(),
+  towxml: require('/towxml/index'),
 })

@@ -526,13 +526,36 @@ Page({
   },
 
   createTextBlock(text, id) {
-    const safeNodes = this.formatTextForRichText(text || '')
     return {
       id,
       type: 'text',
       text: text || '',
-      nodes: safeNodes
+      nodes: this.buildTowxmlNodes(text || '')
     }
+  },
+
+  buildTowxmlNodes(text) {
+    if (!text) return []
+
+    if (app && typeof app.towxml === 'function') {
+      try {
+        return app.towxml(text, 'markdown', {
+          theme: 'light'
+        })
+      } catch (err) {
+        console.error('towxml markdown parse failed', err)
+        try {
+          const safeHtml = this.formatTextForRichText(text)
+          return app.towxml(safeHtml, 'html', {
+            theme: 'light'
+          })
+        } catch (htmlErr) {
+          console.error('towxml html parse failed', htmlErr)
+        }
+      }
+    }
+
+    return []
   },
 
   formatTextForRichText(text) {

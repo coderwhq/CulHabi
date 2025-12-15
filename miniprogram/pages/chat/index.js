@@ -5,7 +5,7 @@ const app = getApp();
 
 Page({
   data: {
-    messages: [], // Array of { role: 'user' | 'agent', content: string }
+    messages: [],
     inputValue: '',
     isInputEmpty: true,
     isLoading: false,
@@ -13,7 +13,8 @@ Page({
     workspaceId: '',
     chatId: '', // Session ID for the current chat
     scrollIntoView: '',
-    isIphoneX: false
+    isIphoneX: false,
+    expandedBlocks: {}
   },
 
   onLoad() {
@@ -77,17 +78,24 @@ Page({
 
   async sendMessage() {
     const { inputValue, workspaceId, chatId, isLoading } = this.data;
+    const queryText = (inputValue || '').trim()
     
-    if (!inputValue.trim() || isLoading) return;
+    if (!queryText || isLoading) return;
     if (!workspaceId) {
       wx.showToast({ title: '未找到工作区信息', icon: 'none' });
       return;
     }
 
-    const userMsg = { role: 'user', content: inputValue };
-    
-    // Optimistic update
-    const newMessages = [...this.data.messages, userMsg];
+    const now = Date.now()
+    // Optimistic更新保持与后端消息结构一致
+    const optimisticMessage = {
+      id: `local-${now}`,
+      role: 'user',
+      alignRight: true,
+      blocks: [this.createTextBlock(queryText, `local-${now}-text`)]
+    }
+
+    const newMessages = [...this.data.messages, optimisticMessage];
     this.setData({
       messages: newMessages,
       inputValue: '',
@@ -99,7 +107,7 @@ Page({
     try {
       // 1. Initiate Chat
       const payload = {
-        query: userMsg.content,
+        query: queryText,
         workspaceId,
         id: chatId || undefined // If we have a chat ID, send it to continue session
       };
@@ -132,6 +140,8 @@ Page({
     const { baseUrl } = config;
     const token = wx.getStorageSync('access_token');
     
+    this.buffer = ''
+    this.textDecoder = undefined
     this.setData({ isStreaming: true });
 
     const requestTask = wx.request({
@@ -153,106 +163,85 @@ Page({
     });
 
     requestTask.onChunkReceived((response) => {
-      const arrayBuffer = response.data;
-      const uint8Array = new Uint8Array(arrayBuffer);
-      let text = wx.arrayBufferToBase64(arrayBuffer);
-      // Decode base64 to string (微信小程序 arrayBufferToBase64 之后需要 decode)
-      // Actually, we can parse Uint8Array directly to string if supports TextDecoder
-      // But standard way is usually:
-      const str = String.fromCharCode.apply(null, uint8Array);
-      // Note: String.fromCharCode might fail for large chunks or multi-byte chars split across chunks.
-      // Better to use TextDecoder if available, but compatibility...
-      // Let's use a simpler approach for UTF-8 decoding if possible.
-      // Since `wx.arrayBufferToBase64` is available, we can use that if we had a base64 decoder.
-      // Or just try: 
-      const chunk = decodeURIComponent(escape(str)); 
+      const arrayBuffer = response.data
+      if (!arrayBuffer) return
+
+      // TextDecoder 更稳，避免 escape 造成乱码
+      if (!this.textDecoder && typeof TextDecoder !== 'undefined') {
+        this.textDecoder = new TextDecoder('utf-8')
+      }
+
+      let chunk = ''
+      if (this.textDecoder) {
+        chunk = this.textDecoder.decode(new Uint8Array(arrayBuffer), { stream: true })
+      } else {
+        const bytes = Array.from(new Uint8Array(arrayBuffer))
+        chunk = bytes.map((b) => String.fromCharCode(b)).join('')
+      }
+
+      console.log(chunk)
       
-      this.processSSEChunk(chunk);
+      this.processSSEChunk(chunk)
     });
     
-    this.requestTask = requestTask;
+    this.requestTask = requestTask
   },
 
   processSSEChunk(chunk) {
-    // SSE format: "data: {...}\n\n"
-    // Chunks might be incomplete or contain multiple lines.
-    // For simplicity, we assume we can split by "\n\n" or "data: "
-    // A robust parser buffers incomplete lines.
-    
-    if (!this.buffer) this.buffer = '';
-    this.buffer += chunk;
-    
-    const lines = this.buffer.split('\n');
-    // Keep the last line if it's not empty (incomplete)
-    // Actually SSE events end with \n\n. 
-    // Let's try splitting by 'data: '
-    
-    // Reset buffer to the last incomplete part
-    // This is a naive implementation. 
-    // Let's refine:
-    
-    let processedIndex = 0;
-    const regex = /data: (.*?)\n\n/gs;
-    let match;
-    
-    // We need to handle the buffer carefully.
-    // Because regex in JS with /g is stateful if used on same instance, but here we create new.
-    // But `.` does not match newlines usually, unless `s` flag.
-    
-    // Alternative: Split by \n, look for lines starting with 'data:'
-    
-    // process all complete lines
-    for (let i = 0; i < lines.length - 1; i++) {
-        const line = lines[i].trim();
-        if (line.startsWith('data:')) {
-            const jsonStr = line.substring(5).trim();
-            if (jsonStr === '[DONE]') {
-                // stream end
-                this.setData({ isLoading: false, isStreaming: false });
-                return;
-            }
-            try {
-                const data = JSON.parse(jsonStr);
-                this.handleAgentUpdate(data);
-            } catch (e) {
-                console.error('JSON parse error', e);
-            }
-        }
-    }
-    
-    // Keep the last line in buffer
-    this.buffer = lines[lines.length - 1];
+    // SSE 事件格式: event: xxx\r?\n data: {...}\r?\n\r?\n
+    if (!this.buffer) this.buffer = ''
+    this.buffer += chunk
+
+    const events = this.buffer.split(/\r?\n\r?\n/)
+    this.buffer = events.pop() || ''
+
+    events.forEach((eventStr) => {
+      const lines = eventStr.split(/\r?\n/)
+      const dataLines = lines
+        .filter((line) => line.startsWith('data:'))
+        .map((line) => line.replace(/^data:\s?/, '').trim())
+
+      if (!dataLines.length) return
+
+      const jsonStr = dataLines.join('\n')
+      if (jsonStr === '[DONE]') {
+        this.setData({ isLoading: false, isStreaming: false })
+        return
+      }
+
+      try {
+        const data = JSON.parse(jsonStr)
+        this.handleAgentUpdate(data)
+      } catch (e) {
+        console.error('JSON parse error', e)
+      }
+    })
   },
 
   handleAgentUpdate(data) {
     // data structure from agent.worker.ts:
     // { type, id, sessionId, messages, status, error }
     
+    if (data.status) {
+      const status = data.status.toString().toUpperCase()
+      const isRunning = status === 'RUNNING'
+      const isFinished = status === 'COMPLETED' || status === 'FAILED'
+      if (isRunning !== this.data.isLoading || isFinished) {
+        this.setData({
+          isLoading: isRunning && !isFinished,
+          isStreaming: isRunning && !isFinished
+        })
+      }
+    }
+
     if (data.messages) {
-      const formattedMessages = data.messages.map(msg => {
-        let content = '';
-        if (typeof msg.content === 'string') {
-          content = msg.content;
-        } else if (Array.isArray(msg.content)) {
-            // Handle content blocks
-            content = msg.content
-                .filter(block => block.type === 'text')
-                .map(block => block.text)
-                .join('');
-        }
-        
-        // Map 'assistant' to 'agent' for our UI
-        const role = msg.role === 'assistant' ? 'agent' : msg.role;
-        return {
-          role,
-          content
-        };
-      });
+      const formattedMessages = this.normalizeMessages(data.messages)
 
       this.setData({
         messages: formattedMessages,
-        scrollIntoView: `msg-${formattedMessages.length - 1}`
-      });
+        scrollIntoView: `msg-${formattedMessages.length - 1}`,
+        expandedBlocks: {}
+      })
     }
 
     if (['completed', 'failed', 'COMPLETED', 'FAILED'].includes(data.status)) {
@@ -301,5 +290,283 @@ Page({
       if (this.requestTask) {
           this.requestTask.abort();
       }
+  },
+
+  normalizeMessages(sdkMessages = []) {
+    const output = []
+    let toolGroup = null
+
+    ;(sdkMessages || [])
+      .filter((msg) => msg && (msg.type === 'user' || msg.type === 'assistant'))
+      .forEach((msg, index) => {
+        const contentSource = msg.message?.content ?? msg.content ?? ''
+        const msgKeyBase = msg.id || msg.message?.id || `${msg.type}-${index}`
+        const role = msg.type === 'assistant' ? 'agent' : 'user'
+        const alignRight = role === 'user'
+
+        // 用户文本或字符串助手文本：单独气泡
+        if (typeof contentSource === 'string') {
+          if (toolGroup) {
+            output.push(toolGroup)
+            toolGroup = null
+          }
+          output.push({
+            id: msgKeyBase,
+            role,
+            alignRight,
+            blocks: [this.createTextBlock(contentSource, `${msgKeyBase}-text`)]
+          })
+          return
+        }
+
+        // 数组内容：拆分 text 与工具
+        if (Array.isArray(contentSource)) {
+          const textBlocks = contentSource
+            .filter((b) => b && b.type === 'text')
+            .map((b, idx) => this.createTextBlock(b.text || '', `${msgKeyBase}-text-${idx}`))
+
+          const toolItems = contentSource
+            .filter((b) => b && (b.type === 'tool_use' || b.type === 'tool_result'))
+            .map((b, idx) => b.type === 'tool_use'
+              ? this.mapToolCall(b, msgKeyBase, idx)
+              : this.mapToolResult(b, msgKeyBase, idx))
+            .filter(Boolean)
+
+          // 先输出文本气泡
+          if (textBlocks.length) {
+            if (toolGroup) {
+              output.push(toolGroup)
+              toolGroup = null
+            }
+            output.push({
+              id: `${msgKeyBase}-text-bubble`,
+              role: 'agent',
+              alignRight: false,
+              blocks: textBlocks
+            })
+          }
+
+          // 工具内容进入当前工具组
+          if (toolItems.length) {
+            if (!toolGroup) {
+              toolGroup = {
+                id: `${msgKeyBase}-tool-group`,
+                role: 'agent',
+                alignRight: false,
+                blocks: [{
+                  id: `${msgKeyBase}-tools`,
+                  type: 'tool-group',
+                  items: []
+                }]
+              }
+            }
+            toolGroup.blocks[0].items = [...(toolGroup.blocks[0].items || []), ...toolItems]
+          }
+          return
+        }
+
+        // 单个 tool_result 对象
+        if (contentSource && contentSource.type === 'tool_result') {
+          const result = this.mapToolResult(contentSource, msgKeyBase, 0)
+          if (result) {
+            if (!toolGroup) {
+              toolGroup = {
+                id: `${msgKeyBase}-tool-group`,
+                role: 'agent',
+                alignRight: false,
+                blocks: [{
+                  id: `${msgKeyBase}-tools`,
+                  type: 'tool-group',
+                  items: []
+                }]
+              }
+            }
+            toolGroup.blocks[0].items.push(result)
+          }
+          return
+        }
+
+        // 兜底：当作文本
+        if (toolGroup) {
+          output.push(toolGroup)
+          toolGroup = null
+        }
+        output.push({
+          id: msgKeyBase,
+          role,
+          alignRight,
+          blocks: [this.createTextBlock(this.stringifyContent(contentSource), `${msgKeyBase}-text`)]
+        })
+      })
+
+    if (toolGroup) {
+      output.push(toolGroup)
+    }
+
+    return output
+  },
+
+  mapToolCall(tool, msgKey, idx) {
+    const toolName = (tool.name || tool.tool || '').toLowerCase()
+    const input = (tool.input && typeof tool.input === 'object') ? tool.input : {}
+    const filePath = input.file_path || ''
+    const fileName = this.getFileName(filePath)
+
+    let name = tool.name || '工具调用'
+    let params = ''
+    let content = ''
+    let hasContent = false
+
+    switch (toolName) {
+      case 'write':
+        name = 'Write'
+        params = fileName ? `(${fileName})` : ''
+        content = `File: ${filePath}\n\n${this.stringifyContent(input.content || '')}`
+        hasContent = true
+        break
+      case 'read':
+        name = 'Read'
+        params = fileName ? `(${fileName})` : ''
+        break
+      case 'edit':
+        name = 'Edit'
+        params = fileName ? `(${fileName})` : ''
+        content = `${this.stringifyContent(input.old_string || '')}\n\n${this.stringifyContent(input.new_string || '')}`
+        hasContent = true
+        break
+      case 'glob':
+        name = 'Glob'
+        params = input.pattern ? `(${input.pattern})` : ''
+        break
+      case 'bash':
+        name = 'Bash'
+        params = input.command ? `(${input.command})` : ''
+        break
+      case 'webfetch':
+        name = 'WebFetch'
+        params = input.url ? `(${input.url})` : ''
+        content = `Prompt: ${input.prompt || '无'}\n\nURL: ${input.url || ''}`
+        hasContent = true
+        break
+      case 'todowrite': {
+        name = 'TodoWrite'
+        const todos = Array.isArray(input.todos) ? input.todos : []
+        params = `(${todos.length} items)`
+        content = todos.length
+          ? todos
+              .map((todo) => {
+                const status = todo.status || 'pending'
+                const contentText = todo.content || ''
+                const icon = status === 'completed' ? '✓' : '○'
+                return `${icon} ${contentText}`
+              })
+              .join('\n')
+          : 'No todos available'
+        hasContent = true
+        break
+      }
+      default:
+        name = tool.name || '工具调用'
+        params = ''
+    }
+
+    return {
+      id: `${msgKey}-tool-${idx}`,
+      type: 'tool-call',
+      name,
+      params,
+      content,
+      hasContent,
+      expandable: hasContent
+    }
+  },
+
+  mapToolResult(block, msgKey, idx) {
+    const content = this.stringifyContent(block.content)
+    if (!content || !content.trim()) return null
+
+    const count = Array.isArray(block.content) ? block.content.length : undefined
+
+    return {
+      id: `${msgKey}-tool-result-${idx}`,
+      type: 'tool-result',
+      name: '工具结果',
+      params: count ? ` (${count})` : '',
+      content,
+      count
+    }
+  },
+
+  isToolResultMessage(contentSource) {
+    if (!contentSource) return false
+    if (contentSource.type === 'tool_result') return true
+    if (Array.isArray(contentSource)) {
+      return contentSource.some((item) => item && item.type === 'tool_result')
+    }
+    return false
+  },
+
+  stringifyContent(content) {
+    if (content === null || content === undefined) return ''
+    if (typeof content === 'string') return content
+    if (Array.isArray(content)) {
+      return content
+        .map((item) => this.stringifyContent(item))
+        .filter(Boolean)
+        .join('\n')
+    }
+    if (typeof content === 'object') {
+      try {
+        return JSON.stringify(content, null, 2)
+      } catch (e) {
+        return String(content)
+      }
+    }
+    return String(content)
+  },
+
+  createTextBlock(text, id) {
+    const safeNodes = this.formatTextForRichText(text || '')
+    return {
+      id,
+      type: 'text',
+      text: text || '',
+      nodes: safeNodes
+    }
+  },
+
+  formatTextForRichText(text) {
+    const escaped = this.escapeHTML(text)
+    return `<p>${escaped.replace(/\n/g, '<br/>')}</p>`
+  },
+
+  escapeHTML(str) {
+    return (str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;')
+  },
+
+  getFileName(path) {
+    if (!path || typeof path !== 'string') return ''
+    const parts = path.split('/')
+    return parts[parts.length - 1] || path
+  },
+
+  toggleBlock(e) {
+    const { id, expandable } = e.currentTarget.dataset
+    if (!expandable || !id) return
+
+    const current = this.data.expandedBlocks[id]
+    const next = current === false
+
+    this.setData({
+      expandedBlocks: {
+        ...this.data.expandedBlocks,
+        [id]: next
+      }
+    })
   }
 })

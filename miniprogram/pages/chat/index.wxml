@@ -14,28 +14,41 @@
       <view class="empty-title">还没有对话</view>
       <view class="empty-sub">输入你想养成的习惯，AI 会给建议</view>
     </view>
-    <block wx:for="{{messages}}" wx:key="index">
-      <view class="message-item {{item.role === 'user' ? 'user' : 'agent'}}" id="msg-{{index}}">
-        <view class="avatar" wx:if="{{item.role === 'agent'}}">
-          <image src="/assets/images/agent-avatar.png" mode="aspectFill" wx:if="{{false}}" /> <!-- Placeholder for agent avatar if needed -->
-          <view class="avatar-text">AI</view>
-        </view>
+    <block wx:for="{{messages}}" wx:key="id">
+      <view class="message-item {{item.role === 'user' ? 'user' : 'agent'}} {{item.alignRight ? 'align-right' : ''}}" id="msg-{{index}}">
         <view class="content-wrapper">
-          <view class="content">
-            <text user-select>{{item.content}}</text>
-          </view>
-        </view>
-        <view class="avatar" wx:if="{{item.role === 'user'}}">
-           <!-- User avatar -->
-           <open-data type="userAvatarUrl"></open-data>
+          <block wx:for="{{item.blocks}}" wx:key="id" wx:for-item="block">
+            <view wx:if="{{block.type === 'text'}}" class="content text-block">
+              <rich-text nodes="{{block.nodes}}" user-select></rich-text>
+            </view>
+            <view wx:elif="{{block.type === 'tool-group'}}" class="content tool-group">
+              <view class="tool-call-header" data-id="{{block.id}}" data-expandable="true" bindtap="toggleBlock">
+                <view class="dot"></view>
+                <view class="tool-title">工具执行详情</view>
+                <view class="toggle">
+                  <text>{{expandedBlocks[block.id] === false ? '▶' : '▼'}}</text>
+                </view>
+              </view>
+              <view wx:if="{{expandedBlocks[block.id] !== false}}" class="tool-group-content">
+                <block wx:for="{{block.items}}" wx:key="id" wx:for-item="tool">
+                  <view class="tool-item">
+                    <view class="tool-item-header">
+                      <view class="dot small"></view>
+                      <view class="tool-item-title">{{tool.name}}{{tool.params}}</view>
+                    </view>
+                    <view wx:if="{{tool.content}}" class="tool-card-content">
+                      <text space="ensp" user-select>{{tool.content}}</text>
+                    </view>
+                  </view>
+                </block>
+              </view>
+            </view>
+          </block>
         </view>
       </view>
     </block>
     <!-- Loading/Thinking indicator -->
     <view class="message-item agent" wx:if="{{isLoading && !isStreaming}}">
-      <view class="avatar">
-         <view class="avatar-text">AI</view>
-      </view>
       <view class="content-wrapper">
         <view class="content thinking">
           <view class="dot"></view>

@@ -2,6 +2,11 @@
 import { z } from 'zod'
 import type { SDKMessage } from '@anthropic-ai/claude-agent-sdk'
 import { type JobStatus } from '../../lib/queue.js'
+import { AgentCreateProjectWithTasksSchema } from '../project/project.dto.js'
+
+export const AgentProjectCreateSchema = AgentCreateProjectWithTasksSchema.extend({
+  workspaceId: z.string().min(1, '工作区ID不能为空'),
+})
 
 export interface AddAgentChatParams {
   id?: string;

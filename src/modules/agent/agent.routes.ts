@@ -1,14 +1,61 @@
 import { streamSSE } from 'hono/streaming'
 import { OpenAPIHono, createRoute, z } from '@hono/zod-openapi'
-import { AgentChatRequestSchema, AgentChatResponseSchema } from './agent.dto.js'
+import { AgentChatRequestSchema, AgentChatResponseSchema, AgentProjectCreateSchema } from './agent.dto.js'
 import { agentService } from './agent.service.js'
-import { ResponseSchema, successResponse } from '../../lib/response.js'
+import { ResponseSchema, errorResponse, successResponse } from '../../lib/response.js'
 import { auth, type AuthVariables } from '../../lib/auth.js'
-
+import { ProjectWithTasksSchema } from '../project/project.dto.js'
 
 export const agentRoutes = new OpenAPIHono<{ Variables: AuthVariables }>()
 
 agentRoutes.use('*', auth)
+
+agentRoutes.openapi(
+  createRoute({
+    method: 'post',
+    path: '/project',
+    tags: ['Agent'],
+    security: [{ Bearer: [] }],
+    request: {
+      body: {
+        content: {
+          'application/json': {
+            schema: AgentProjectCreateSchema,
+          },
+        },
+      },
+    },
+    responses: {
+      201: {
+        description: 'Agent create project with tasks',
+        content: {
+          'application/json': {
+            schema: ResponseSchema(ProjectWithTasksSchema),
+          },
+        },
+      },
+      400: {
+        description: 'Invalid request',
+        content: {
+          'application/json': {
+            schema: ResponseSchema(z.object({})),
+          },
+        },
+      },
+    },
+  }),
+  async (c) => {
+    const { workspaceId, ...projectPayload } = c.req.valid('json')
+    try {
+      const project = await agentService.createProjectWithTasks(workspaceId, projectPayload)
+      if (!project) throw new Error('创建计划失败')
+      return c.json(successResponse(project, '计划创建成功'), 201)
+    } catch (error) {
+      const message = error instanceof Error ? error.message : '创建计划失败'
+      return c.json(errorResponse(message), 400)
+    }
+  }
+)
 
 agentRoutes.openapi(
   createRoute({

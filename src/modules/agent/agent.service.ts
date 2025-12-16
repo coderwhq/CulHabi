@@ -1,10 +1,12 @@
 import { eq } from 'drizzle-orm'
 import { db } from '../../db/client.js'
 import { createId } from '@paralleldrive/cuid2'
-import { AgentSession } from '../../db/schema.js'
+import { AgentSession, Project, Task, Workspace } from '../../db/schema.js'
 import { agentQueue } from './agent.worker.js'
 import { type AddAgentChatParams } from './agent.dto.js'
 import { redis } from '../../lib/redis.js'
+import { projectService } from '../project/project.service.js'
+import type { CreateProjectWithTasksDto } from '../project/project.dto.js'
 
 export const agentService = {
   async createAgentChatJob({
@@ -85,5 +87,49 @@ export const agentService = {
       await sub.unsubscribe(channel)
       sub.disconnect()
     }
+  },
+  async createProjectWithTasks(workspaceId: string, payload: CreateProjectWithTasksDto) {
+    const workspace = await db.query.Workspace.findFirst({
+      where: eq(Workspace.id, workspaceId),
+    })
+
+    if (!workspace) {
+      throw new Error('工作区未找到')
+    }
+
+    const projectId = createId()
+    const tasks = payload.tasks ?? []
+
+    db.transaction((tx) => {
+      tx.insert(Project).values({
+        id: projectId,
+        workspaceId,
+        title: payload.title,
+        description: payload.description,
+        category: payload.category,
+        startDate: payload.startDate,
+        endDate: payload.endDate ?? null,
+      }).run()
+
+      tasks.forEach((task, index) => {
+        const id = createId()
+
+        tx.insert(Task).values({
+          id,
+          projectId,
+          title: task.title,
+          description: task.description,
+          points: task.points ?? 0,
+          dueDate: task.dueDate ?? null,
+          repeatRule: task.repeatRule ?? undefined,
+          sortOrder: index,
+          status: 'IN_PROGRESS',
+          nextTaskId: null,
+          deletedAt: null,
+        }).run()
+      })
+    })
+
+    return projectService.findById(projectId)
   }
 }

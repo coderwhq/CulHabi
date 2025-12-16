@@ -147,7 +147,7 @@ Page({
         projectTasks.forEach((task) => {
           tasks.push({
             ...task,
-            dueDateDisplay: formatDateToDay(task.dueDate),
+            scheduledDateDisplay: formatDateToDay(task.scheduledDate),
             repeatRuleLabel: formatRepeatRule(task.repeatRule),
             projectTitle: project.title,
             projectCategory: project.category,

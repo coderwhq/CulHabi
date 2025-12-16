@@ -69,14 +69,14 @@ Page({
   },
   processTasks(tasks) {
     return tasks.map(task => {
-      let dueDateDisplay = ''
-      if (task.dueDate) {
-        const parsed = dayjs(task.dueDate)
-        dueDateDisplay = parsed.isValid() ? parsed.format('YYYY-MM-DD') : String(task.dueDate).slice(0, 10)
+      let scheduledDateDisplay = ''
+      if (task.scheduledDate) {
+        const parsed = dayjs(task.scheduledDate)
+        scheduledDateDisplay = parsed.isValid() ? parsed.format('YYYY-MM-DD') : String(task.scheduledDate).slice(0, 10)
       }
       return {
         ...task,
-        dueDateDisplay,
+        scheduledDateDisplay,
         repeatRuleLabel: formatRepeatRule(task.repeatRule)
       }
     })

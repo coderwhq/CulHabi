@@ -81,8 +81,8 @@
              <view slot="suffix">分</view>
         </t-input>
         <t-cell 
-            title="截止时间" 
-            note="{{item.dueDate ? tools.formatDate(item.dueDate) : '可选'}}" 
+            title="执行日期" 
+            note="{{item.scheduledDate ? tools.formatDate(item.scheduledDate) : '可选'}}" 
             arrow 
             data-index="{{index}}"
             bind:click="onTaskDatePicker" 
@@ -140,10 +140,10 @@
   />
   
   <t-date-time-picker
-    title="任务截止时间"
-    visible="{{taskDueDatePickerVisible}}"
+    title="任务执行日期"
+    visible="{{taskScheduledDatePickerVisible}}"
     mode="minute"
-    value="{{tasks[currentTaskIndex].dueDate}}"
+    value="{{tasks[currentTaskIndex].scheduledDate}}"
     minDate="{{minDate}}"
     maxDate="{{maxDate}}"
     bindchange="onTaskDateChange"

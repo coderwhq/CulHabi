@@ -141,7 +141,7 @@ export async function processAgentTask(job: Job<AgentJobData>) {
 - 始终在workspace目录下操作，使用中文回复。
 - 如果需要创建文件，请确保文件路径在workspace目录下。
 - 你处在一个受限环境中，无法直接使用任何bash指令。
-- 重要：结构化创建task时，如果 repeatRule 不是 "NONE"，则 dueDate（截止时间）必须设置。
+- 重要：结构化创建task时，如果 repeatRule 不是 "NONE"，则 scheduledDate（task在哪一天执行）必须设置。
            `
         },
       }

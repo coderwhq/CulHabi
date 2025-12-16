@@ -9,10 +9,10 @@ Page({
     title: '',
     description: '',
     points: 0,
-    dueDate: dayjs().format('YYYY-MM-DD'),
+    scheduledDate: dayjs().format('YYYY-MM-DD'),
     repeatRule: 'NONE',
     repeatRuleLabel: '不重复',
-    dueDateVisible: false,
+    scheduledDateVisible: false,
     repeatRuleVisible: false,
     submitting: false,
     repeatRules: [
@@ -46,16 +46,16 @@ Page({
     this.setData({ points: e.detail.value })
   },
 
-  onDueDatePicker() {
-    this.setData({ dueDateVisible: true })
+  onScheduledDatePicker() {
+    this.setData({ scheduledDateVisible: true })
   },
 
-  onDueDateChange(e) {
-    this.setData({ dueDate: e.detail.value })
+  onScheduledDateChange(e) {
+    this.setData({ scheduledDate: e.detail.value })
   },
 
-  hideDueDatePicker() {
-    this.setData({ dueDateVisible: false })
+  hideScheduledDatePicker() {
+    this.setData({ scheduledDateVisible: false })
   },
 
   onRepeatRulePicker() {
@@ -75,7 +75,7 @@ Page({
   },
 
   async handleSubmit() {
-    const { projectId, title, description, points, dueDate, repeatRule } = this.data
+    const { projectId, title, description, points, scheduledDate, repeatRule } = this.data
     
     if (!title) {
       wx.showToast({ title: '请输入任务名称', icon: 'none' })
@@ -89,7 +89,7 @@ Page({
         title,
         description,
         points: Number(points),
-        dueDate: dueDate ? dayjs(dueDate).startOf('day').toISOString() : undefined,
+        scheduledDate: scheduledDate ? dayjs(scheduledDate).startOf('day').toISOString() : undefined,
         repeatRule,
       }
 

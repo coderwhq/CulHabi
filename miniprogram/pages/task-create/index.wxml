@@ -8,7 +8,7 @@
       <t-stepper value="{{points}}" min="0" theme="filled" bind:change="onPointsChange" slot="note" />
     </t-cell>
 
-    <t-cell title="截止时间" note="{{dueDate || '选填'}}" arrow hover bind:click="onDueDatePicker" />
+    <t-cell title="执行日期" note="{{scheduledDate || '选填'}}" arrow hover bind:click="onScheduledDatePicker" />
     
     <t-cell title="重复规则" note="{{repeatRuleLabel || '不重复'}}" arrow hover bind:click="onRepeatRulePicker" />
 
@@ -31,12 +31,12 @@
   </t-picker>
 
   <t-date-time-picker
-    title="选择截止时间"
-    visible="{{dueDateVisible}}"
+    title="选择执行日期"
+    visible="{{scheduledDateVisible}}"
     mode="date"
-    defaultValue="{{dueDate}}"
+    defaultValue="{{scheduledDate}}"
     format="YYYY-MM-DD"
-    bindchange="onDueDateChange"
-    bindcancel="hideDueDatePicker"
+    bindchange="onScheduledDateChange"
+    bindcancel="hideScheduledDatePicker"
   />
 </view>

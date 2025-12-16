@@ -52,7 +52,7 @@ Component({
     startDatePickerVisible: false,
     endDatePickerVisible: false,
     
-    taskDueDatePickerVisible: false,
+    taskScheduledDatePickerVisible: false,
     taskRepeatPickerVisible: false,
     currentTaskIndex: -1,
     
@@ -77,7 +77,7 @@ Component({
         title: task.title || '',
         description: task.description || '',
         points: task.points || 0,
-        dueDate: task.dueDate ? dayjs(task.dueDate).valueOf() : null,
+        scheduledDate: task.scheduledDate ? dayjs(task.scheduledDate).valueOf() : null,
         repeatRule: task.repeatRule || 'NONE',
         repeatRuleLabel: TASK_REPEAT_RULE_MAP[task.repeatRule || 'NONE']
       }));
@@ -134,7 +134,7 @@ Component({
             categoryPickerVisible: false,
             startDatePickerVisible: false,
             endDatePickerVisible: false,
-            taskDueDatePickerVisible: false,
+            taskScheduledDatePickerVisible: false,
             taskRepeatPickerVisible: false
         })
     },
@@ -159,7 +159,7 @@ Component({
     onTaskDatePicker(e) {
       const { index } = e.currentTarget.dataset;
       this.setData({
-        taskDueDatePickerVisible: true,
+        taskScheduledDatePickerVisible: true,
         currentTaskIndex: index
       });
     },
@@ -169,8 +169,8 @@ Component({
       const { currentTaskIndex } = this.data;
       if (currentTaskIndex > -1) {
         this.setData({
-          [`tasks[${currentTaskIndex}].dueDate`]: value,
-          taskDueDatePickerVisible: false,
+          [`tasks[${currentTaskIndex}].scheduledDate`]: value,
+          taskScheduledDatePickerVisible: false,
           currentTaskIndex: -1
         });
       }
@@ -202,7 +202,7 @@ Component({
         title: '',
         description: '',
         points: 0,
-        dueDate: null,
+        scheduledDate: null,
         repeatRule: 'NONE',
         repeatRuleLabel: TASK_REPEAT_RULE_MAP['NONE']
       };
@@ -236,7 +236,7 @@ Component({
             endDate: project.endDate ? new Date(project.endDate).toISOString() : null,
             tasks: tasks.map(t => ({
                 ...t,
-                dueDate: t.dueDate ? new Date(t.dueDate).toISOString() : null
+                scheduledDate: t.scheduledDate ? new Date(t.scheduledDate).toISOString() : null
             }))
         }
 

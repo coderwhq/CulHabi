@@ -12,8 +12,8 @@ import type {
   DeleteTaskDto,
 } from './project.dto.js'
 
-const calculateNextDueDate = (currentDue: Date, rule: string): Date => {
-  const nextDate = new Date(currentDue)
+const calculateNextScheduledDate = (currentScheduled: Date, rule: string): Date => {
+  const nextDate = new Date(currentScheduled)
   
   if (rule === 'DAILY') {
     nextDate.setDate(nextDate.getDate() + 1)
@@ -34,11 +34,11 @@ const generateNextTask = (
   tx: Pick<typeof db, 'insert' | 'update' | 'query'>,
   baseTask: typeof Task.$inferSelect
 ): string | null => {
-  if (!baseTask.dueDate || baseTask.repeatRule === 'NONE') return null
-  const baseDue = new Date(baseTask.dueDate)
-  if (Number.isNaN(baseDue.getTime())) return null
+  if (!baseTask.scheduledDate || baseTask.repeatRule === 'NONE') return null
+  const baseScheduled = new Date(baseTask.scheduledDate)
+  if (Number.isNaN(baseScheduled.getTime())) return null
 
-  const nextDue = calculateNextDueDate(baseDue, baseTask.repeatRule)
+  const nextScheduled = calculateNextScheduledDate(baseScheduled, baseTask.repeatRule)
   const newId = createId()
 
   tx.insert(Task).values({
@@ -48,7 +48,7 @@ const generateNextTask = (
     description: baseTask.description,
     points: baseTask.points,
     repeatRule: baseTask.repeatRule,
-    dueDate: nextDue,
+    scheduledDate: nextScheduled,
     status: TASK_STATUS_ENUM.IN_PROGRESS,
     completedAt: null,
     sortOrder: baseTask.sortOrder,
@@ -166,7 +166,7 @@ export const projectService = {
       id,
       projectId,
       ...data,
-      dueDate: data.dueDate ?? null,
+      scheduledDate: data.scheduledDate ?? null,
       status: 'IN_PROGRESS',
       nextTaskId: null,
       deletedAt: null,
@@ -206,7 +206,7 @@ export const projectService = {
 
     let generationBase: typeof Task.$inferSelect | null = null
 
-    if (task.dueDate && task.repeatRule !== 'NONE') {
+    if (task.scheduledDate && task.repeatRule !== 'NONE') {
       if (!task.nextTaskId) {
         generationBase = task
       } else {

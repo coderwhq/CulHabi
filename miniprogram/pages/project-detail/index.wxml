@@ -77,9 +77,9 @@
                       <t-icon name="refresh" size="12" />
                       <text>{{item.repeatRuleLabel}}</text>
                     </view>
-                    <view wx:if="{{item.dueDateDisplay}}" class="meta-item">
+                    <view wx:if="{{item.scheduledDateDisplay}}" class="meta-item">
                       <t-icon name="calendar" size="12" />
-                      <text>{{item.dueDateDisplay}}</text>
+                      <text>{{item.scheduledDateDisplay}}</text>
                     </view>
                   </view>
                 </view>

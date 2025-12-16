@@ -137,7 +137,7 @@ export const Task = sqliteTable('task', {
   title: text('title').notNull(),
   description: text('description'),
   points: integer('points').notNull().default(0),
-  dueDate: integer('due_date', { mode: 'timestamp' }),
+  scheduledDate: integer('scheduled_date', { mode: 'timestamp' }),
   repeatRule: text('repeat_rule', { enum: getEnumValues(TASK_REPEAT_RULE_ENUM) })
     .notNull()
     .default(TASK_REPEAT_RULE_ENUM.NONE),

@@ -120,7 +120,7 @@ export const agentService = {
           title: task.title,
           description: task.description,
           points: task.points ?? 0,
-          dueDate: task.dueDate ?? null,
+          scheduledDate: task.scheduledDate ?? null,
           repeatRule: task.repeatRule ?? undefined,
           sortOrder: index,
           status: 'IN_PROGRESS',

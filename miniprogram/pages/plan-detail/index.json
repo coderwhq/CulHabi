@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "定制计划详情",
+  "usingComponents": {
+    "plan-form": "/components/plan-form/index"
+  }
+}

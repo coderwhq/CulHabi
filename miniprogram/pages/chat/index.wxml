@@ -21,6 +21,20 @@
             <view wx:if="{{block.type === 'text'}}" class="content text-block">
               <towxml class="towxml-content" nodes="{{block.nodes}}" />
             </view>
+            <view wx:elif="{{block.type === 'plan-link'}}" class="content plan-link-block">
+               <view class="plan-link-card" bindtap="onViewPlan" data-data="{{block.data}}">
+                 <view class="plan-link-icon">
+                   <t-icon name="assignment" size="24px" color="#fff" />
+                 </view>
+                 <view class="plan-link-info">
+                    <view class="plan-link-title">点击查看定制计划</view>
+                    <view class="plan-link-sub">AI 为你生成的专属习惯养成方案</view>
+                 </view>
+                 <view class="plan-link-arrow">
+                    <t-icon name="chevron-right" size="20px" color="#999" />
+                 </view>
+               </view>
+            </view>
             <view wx:elif="{{block.type === 'tool-group'}}" class="content tool-group">
               <view class="tool-call-header" data-id="{{block.id}}" data-expandable="true" bindtap="toggleBlock">
                 <view class="dot"></view>
@@ -57,21 +71,22 @@
         </view>
       </view>
     </view>
-    <view class="padding-space-bottom" id="bottom-anchor"></view>
+    <view class="padding-space-bottom" id="{{bottomAnchorId}}"></view>
   </scroll-view>
 
   <view class="input-area {{isIphoneX ? 'safe-area' : ''}}">
     <view class="input-wrapper">
-      <input 
-        class="chat-input" 
-        value="{{inputValue}}" 
-        bindinput="onInput" 
-        bindconfirm="sendMessage" 
-        confirm-type="send" 
-        placeholder="输入你想养成的习惯..." 
+      <input
+        class="chat-input"
+        value="{{inputValue}}"
+        bindinput="onInput"
+        bindconfirm="sendMessage"
+        confirm-type="send"
+        disabled="{{isLoading || isStreaming}}"
+        placeholder="输入你想养成的习惯..."
         cursor-spacing="20"
       />
-      <view class="send-btn {{isInputEmpty ? 'disabled' : ''}}" bindtap="sendMessage">
+      <view class="send-btn {{isInputEmpty || isLoading || isStreaming ? 'disabled' : ''}}" bindtap="sendMessage">
         <view class="icon-send"></view>
       </view>
     </view>

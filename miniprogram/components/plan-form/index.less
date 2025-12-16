@@ -1,0 +1,76 @@
+@import "../../variable.less";
+
+.plan-form {
+  padding: 16px;
+  background-color: @bg-color;
+}
+
+.section-title {
+  font-size: 18px;
+  font-weight: bold;
+  color: @gy1;
+  margin-bottom: 12px;
+  padding-left: 8px;
+}
+
+.card {
+  background: @bg-color-white;
+  border-radius: 24rpx;
+  padding: 16px;
+  margin-bottom: 16px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  border: 1px solid @gray3;
+}
+
+.card-header {
+  font-size: 16px;
+  font-weight: 600;
+  color: @gy1;
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid @gray3;
+}
+
+.tasks-section {
+  margin-top: 24px;
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  padding: 0 8px;
+
+  text {
+    font-size: 18px;
+    font-weight: bold;
+    color: @gy1;
+  }
+}
+
+.task-card {
+  position: relative;
+  
+  .task-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    
+    .task-index {
+      font-size: 14px;
+      font-weight: 600;
+      color: @brand7-normal;
+      background: rgba(0, 82, 217, 0.1);
+      padding: 2px 8px;
+      border-radius: 8px;
+    }
+  }
+}
+
+.form-actions {
+  margin-top: 32px;
+  margin-bottom: 32px;
+  padding: 0 16px;
+}

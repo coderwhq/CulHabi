@@ -1,0 +1,3 @@
+<view class="page">
+  <plan-form initialData="{{planData}}" />
+</view>

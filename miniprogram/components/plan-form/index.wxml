@@ -1,0 +1,187 @@
+<view class="plan-form">
+  <view class="section-title">生成计划方案</view>
+  
+  <view class="card project-card">
+    <view class="card-header">项目信息</view>
+    <t-input 
+        label="标题" 
+        placeholder="给计划起个名字" 
+        value="{{project.title}}" 
+        data-field="title"
+        bind:change="onProjectInput" 
+    />
+    <t-textarea 
+        label="描述" 
+        placeholder="描述一下这个计划的目标..." 
+        value="{{project.description}}" 
+        data-field="description"
+        bind:change="onProjectInput"
+        autosize
+    />
+    <t-cell 
+        title="分类" 
+        note="{{categoryLabel}}" 
+        arrow 
+        bind:click="onCategoryPicker" 
+    />
+    <t-cell 
+        title="开始时间" 
+        note="{{project.startDate ? tools.formatDate(project.startDate) : '请选择'}}" 
+        arrow 
+        data-type="start"
+        bind:click="onDatePicker" 
+    />
+    <t-cell 
+        title="结束时间" 
+        note="{{project.endDate ? tools.formatDate(project.endDate) : '可选'}}" 
+        arrow 
+        data-type="end"
+        bind:click="onDatePicker" 
+    />
+  </view>
+
+  <view class="tasks-section">
+    <view class="section-header">
+        <text>任务列表</text>
+        <!-- <t-button size="small" variant="text" icon="add" bind:tap="onAddTask">添加任务</t-button> -->
+    </view>
+    
+    <block wx:for="{{tasks}}" wx:key="index">
+      <view class="card task-card">
+        <view class="task-header">
+            <text class="task-index">任务 {{index + 1}}</text>
+            <t-icon name="close" size="20px" data-index="{{index}}" bind:click="onDeleteTask" color="#999" />
+        </view>
+        
+        <t-input 
+            label="任务名" 
+            placeholder="任务标题" 
+            value="{{item.title}}" 
+            data-index="{{index}}"
+            data-field="title"
+            bind:change="onTaskInput" 
+        />
+        <t-textarea 
+            label="描述" 
+            placeholder="任务描述" 
+            value="{{item.description}}" 
+            data-index="{{index}}"
+            data-field="description"
+            bind:change="onTaskInput"
+            autosize
+        />
+        <t-input 
+            label="积分" 
+            type="number"
+            value="{{item.points}}" 
+            align="right"
+            data-index="{{index}}"
+            bind:change="onTaskPointsChange" 
+        >
+             <view slot="suffix">分</view>
+        </t-input>
+        <t-cell 
+            title="截止时间" 
+            note="{{item.dueDate ? tools.formatDate(item.dueDate) : '可选'}}" 
+            arrow 
+            data-index="{{index}}"
+            bind:click="onTaskDatePicker" 
+        />
+        <t-cell 
+            title="重复规则" 
+            note="{{item.repeatRuleLabel || '不重复'}}" 
+            arrow 
+            data-index="{{index}}"
+            bind:click="onTaskRepeatPicker" 
+        />
+      </view>
+    </block>
+  </view>
+
+  <view class="form-actions">
+    <t-button theme="primary" block size="large" bind:tap="onSubmit">确认创建计划</t-button>
+  </view>
+
+  <!-- Pickers -->
+  <t-picker
+    visible="{{categoryPickerVisible}}"
+    value="{{[project.category]}}"
+    label="选择分类"
+    cancelBtn="取消"
+    confirmBtn="确认"
+    bindchange="onCategoryChange"
+    bindcancel="hidePicker"
+  >
+    <t-picker-item options="{{categoryOptions}}" />
+  </t-picker>
+
+  <t-date-time-picker
+    title="选择开始时间"
+    visible="{{startDatePickerVisible}}"
+    mode="date"
+    value="{{project.startDate}}"
+    minDate="{{minDate}}"
+    maxDate="{{maxDate}}"
+    data-type="start"
+    bindchange="onDateChange"
+    bindcancel="hidePicker"
+  />
+
+  <t-date-time-picker
+    title="选择结束时间"
+    visible="{{endDatePickerVisible}}"
+    mode="date"
+    value="{{project.endDate}}"
+    minDate="{{minDate}}"
+    maxDate="{{maxDate}}"
+    data-type="end"
+    bindchange="onDateChange"
+    bindcancel="hidePicker"
+  />
+  
+  <t-date-time-picker
+    title="任务截止时间"
+    visible="{{taskDueDatePickerVisible}}"
+    mode="minute"
+    value="{{tasks[currentTaskIndex].dueDate}}"
+    minDate="{{minDate}}"
+    maxDate="{{maxDate}}"
+    bindchange="onTaskDateChange"
+    bindcancel="hidePicker"
+  />
+
+  <t-picker
+    visible="{{taskRepeatPickerVisible}}"
+    value="{{[tasks[currentTaskIndex].repeatRule]}}"
+    label="重复规则"
+    cancelBtn="取消"
+    confirmBtn="确认"
+    bindchange="onTaskRepeatChange"
+    bindcancel="hidePicker"
+  >
+    <t-picker-item options="{{repeatRuleOptions}}" />
+  </t-picker>
+
+</view>
+
+<wxs module="tools">
+var formatDate = function(timestamp) {
+  if (!timestamp) return '';
+  var date = getDate(timestamp);
+  var year = date.getFullYear();
+  var month = (date.getMonth() + 1);
+  var day = date.getDate();
+  var hour = date.getHours();
+  var minute = date.getMinutes();
+  
+  if (month < 10) month = "0" + month;
+  if (day < 10) day = "0" + day;
+  if (hour < 10) hour = "0" + hour;
+  if (minute < 10) minute = "0" + minute;
+  
+  return year + "-" + month + "-" + day + " " + hour + ":" + minute;
+}
+module.exports = {
+  formatDate: formatDate
+};
+</wxs>

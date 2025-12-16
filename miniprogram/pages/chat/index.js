@@ -13,6 +13,7 @@ Page({
     workspaceId: '',
     chatId: '', // Session ID for the current chat
     scrollIntoView: '',
+    bottomAnchorId: 'bottom-anchor',
     isIphoneX: false,
     expandedBlocks: {}
   },
@@ -80,7 +81,7 @@ Page({
     const { inputValue, workspaceId, chatId, isLoading } = this.data;
     const queryText = (inputValue || '').trim()
     
-    if (!queryText || isLoading) return;
+    if (!queryText || isLoading || this.data.isStreaming) return;
     if (!workspaceId) {
       wx.showToast({ title: '未找到工作区信息', icon: 'none' });
       return;
@@ -101,7 +102,8 @@ Page({
       inputValue: '',
       isInputEmpty: true,
       isLoading: true,
-      scrollIntoView: `msg-${newMessages.length - 1}`
+    }, () => {
+      this.scrollToBottom()
     });
 
     try {
@@ -179,8 +181,6 @@ Page({
         chunk = bytes.map((b) => String.fromCharCode(b)).join('')
       }
 
-      console.log(chunk)
-      
       this.processSSEChunk(chunk)
     });
     
@@ -238,9 +238,9 @@ Page({
       const formattedMessages = this.normalizeMessages(data.messages)
 
       this.setData({
-        messages: formattedMessages,
-        scrollIntoView: `msg-${formattedMessages.length - 1}`,
-        expandedBlocks: {}
+        messages: formattedMessages
+      }, () => {
+        this.scrollToBottom()
       })
     }
 
@@ -297,8 +297,29 @@ Page({
     let toolGroup = null
 
     ;(sdkMessages || [])
-      .filter((msg) => msg && (msg.type === 'user' || msg.type === 'assistant'))
+      .filter((msg) => msg && (msg.type === 'user' || msg.type === 'assistant' || msg.type === 'result'))
       .forEach((msg, index) => {
+        // Handle result message type with structured_output
+        if (msg.type === 'result') {
+           if (msg.structured_output) {
+            if (toolGroup) {
+              output.push(toolGroup)
+              toolGroup = null
+            }
+            output.push({
+              id: msg.id || `result-${index}`,
+              role: 'agent',
+              alignRight: false,
+              blocks: [{
+                id: `plan-form-${index}`,
+                type: 'plan-link',
+                data: msg.structured_output
+              }]
+            })
+           }
+           return
+        }
+
         const contentSource = msg.message?.content ?? msg.content ?? ''
         const msgKeyBase = msg.id || msg.message?.id || `${msg.type}-${index}`
         const role = msg.type === 'assistant' ? 'agent' : 'user'
@@ -326,10 +347,8 @@ Page({
             .map((b, idx) => this.createTextBlock(b.text || '', `${msgKeyBase}-text-${idx}`))
 
           const toolItems = contentSource
-            .filter((b) => b && (b.type === 'tool_use' || b.type === 'tool_result'))
-            .map((b, idx) => b.type === 'tool_use'
-              ? this.mapToolCall(b, msgKeyBase, idx)
-              : this.mapToolResult(b, msgKeyBase, idx))
+            .filter((b) => b && b.type === 'tool_use')
+            .map((b, idx) => this.mapToolCall(b, msgKeyBase, idx))
             .filter(Boolean)
 
           // 先输出文本气泡
@@ -362,27 +381,12 @@ Page({
             }
             toolGroup.blocks[0].items = [...(toolGroup.blocks[0].items || []), ...toolItems]
           }
+
           return
         }
 
         // 单个 tool_result 对象
         if (contentSource && contentSource.type === 'tool_result') {
-          const result = this.mapToolResult(contentSource, msgKeyBase, 0)
-          if (result) {
-            if (!toolGroup) {
-              toolGroup = {
-                id: `${msgKeyBase}-tool-group`,
-                role: 'agent',
-                alignRight: false,
-                blocks: [{
-                  id: `${msgKeyBase}-tools`,
-                  type: 'tool-group',
-                  items: []
-                }]
-              }
-            }
-            toolGroup.blocks[0].items.push(result)
-          }
           return
         }
 
@@ -591,5 +595,27 @@ Page({
         [id]: next
       }
     })
+  },
+
+  onViewPlan(e) {
+      const { data } = e.currentTarget.dataset;
+      if (!data) return;
+      
+      wx.navigateTo({
+        url: '/pages/plan-detail/index',
+        success: (res) => {
+          res.eventChannel.emit('acceptPlanData', data)
+        }
+      })
+  },
+
+  scrollToBottom() {
+    setTimeout(() => {
+      const newId = `bottom-${Date.now()}`
+      this.setData({
+        bottomAnchorId: newId,
+        scrollIntoView: newId
+      })
+    }, 100)
   }
 })

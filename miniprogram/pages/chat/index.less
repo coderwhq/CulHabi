@@ -125,6 +125,7 @@
       }
     }
 
+    &.plan-form-block,
     &.tool-call,
     &.tool-result,
     &.tool-group {
@@ -136,6 +137,54 @@
       flex-direction: column;
       gap: 8rpx;
       max-width: 100%;
+    }
+    
+    &.plan-link-block {
+      background-color: transparent;
+      padding: 0;
+      border: none;
+      box-shadow: none;
+      width: 100%;
+      max-width: 100% !important;
+    }
+
+    .plan-link-card {
+        background: #fff;
+        border-radius: 24rpx;
+        padding: 24rpx;
+        display: flex;
+        align-items: center;
+        gap: 20rpx;
+        box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.05);
+        border: 1rpx solid #F3F4F6;
+        
+        .plan-link-icon {
+            width: 80rpx;
+            height: 80rpx;
+            background: linear-gradient(135deg, #F2E86D 0%, #A3D977 100%);
+            border-radius: 20rpx;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .plan-link-info {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 4rpx;
+            
+            .plan-link-title {
+                font-size: 30rpx;
+                font-weight: bold;
+                color: #1F2937;
+            }
+            
+            .plan-link-sub {
+                font-size: 24rpx;
+                color: #9CA3AF;
+            }
+        }
     }
 
     .tool-call-header {

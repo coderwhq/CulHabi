@@ -8,7 +8,8 @@
     "pages/project-create/index",
     "pages/task-create/index",
     "pages/child-add/index",
-    "pages/chat/index"
+    "pages/chat/index",
+    "pages/plan-detail/index"
   ],
   "usingComponents": {
     "t-toast": "tdesign-miniprogram/toast/toast",

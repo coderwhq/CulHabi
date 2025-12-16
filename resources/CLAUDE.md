@@ -50,7 +50,7 @@
     title：任务标题，必填。
     description：任务描述，可选。
     points：积分，默认 0，用来奖励/统计。
-    dueDate：截止时间，可选。
+    dueDate：截止时间，重点：如果 repeatRule 不是 "NONE"，则 dueDate（截止时间）必须设置。
     repeatRule：重复规则，可选，枚举 NONE/DAILY/MON…SUN，默认 NONE，NONE表示不重复。
   ```
 

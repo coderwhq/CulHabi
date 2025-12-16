@@ -33,8 +33,8 @@ export const CreateProjectSchema = z.object({
   title: z.string().min(1, '标题不能为空'),
   description: z.string().optional(),
   category: ProjectCategoryEnum.optional(),
-  startDate: z.coerce.date(),
-  endDate: z.coerce.date().optional(),
+  startDate: z.preprocess((val) => (val ? new Date(val as string) : undefined), z.date()),
+  endDate: z.preprocess((val) => (val === null ? null : val ? new Date(val as string) : undefined), z.date().nullable().optional()),
 })
 
 
@@ -43,8 +43,8 @@ export const UpdateProjectSchema = z.object({
   description: z.string().optional(),
   category: ProjectCategoryEnum.optional(),
   status: ProjectStatusEnum.optional(),
-  startDate: z.coerce.date().optional(),
-  endDate: z.coerce.date().optional(),
+  startDate: z.preprocess((val) => (val ? new Date(val as string) : undefined), z.date().optional()),
+  endDate: z.preprocess((val) => (val === null ? null : val ? new Date(val as string) : undefined), z.date().nullable().optional()),
 })
 
 // --- Task Schemas ---
@@ -55,7 +55,7 @@ export const TaskSchema = z.object({
   title: z.string(),
   description: z.string().nullable(),
   points: z.number(),
-  dueDate: z.string().nullable(), // Stored as text in DB, usually ISO string
+  dueDate: z.date().nullable(),
   repeatRule: TaskRepeatRuleEnum,
   sortOrder: z.number().nullable(),
   nextTaskId: z.string().nullable(),
@@ -70,15 +70,27 @@ export const CreateTaskSchema = z.object({
   title: z.string().min(1, '标题不能为空'),
   description: z.string().optional(),
   points: z.number().int().min(0).default(0),
-  dueDate: z.string().datetime().optional(), // Expecting ISO string
+  dueDate: z.preprocess((val) => (val === null ? null : val ? new Date(val as string) : undefined), z.date().nullable().optional()),
   repeatRule: TaskRepeatRuleEnum.optional(),
-})
+}).refine(
+  (data) => {
+    // 如果 repeatRule 不等于 NONE，则 dueDate 必填
+    if (data.repeatRule && data.repeatRule !== 'NONE') {
+      return data.dueDate !== null && data.dueDate !== undefined
+    }
+    return true
+  },
+  {
+    message: '重复任务必须设置截止时间',
+    path: ['dueDate'],
+  }
+)
 
 export const UpdateTaskSchema = z.object({
   title: z.string().min(1).optional(),
   description: z.string().optional(),
   points: z.number().int().min(0).optional(),
-  dueDate: z.string().datetime().optional(),
+  dueDate: z.preprocess((val) => (val === null ? null : val ? new Date(val as string) : undefined), z.date().nullable().optional()),
   repeatRule: TaskRepeatRuleEnum.optional(),
   sortOrder: z.number().optional(),
 })

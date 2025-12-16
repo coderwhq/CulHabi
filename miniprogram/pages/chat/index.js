@@ -601,10 +601,14 @@ Page({
       const { data } = e.currentTarget.dataset;
       if (!data) return;
       
+      const { workspaceId } = this.data;
       wx.navigateTo({
         url: '/pages/plan-detail/index',
         success: (res) => {
-          res.eventChannel.emit('acceptPlanData', data)
+          res.eventChannel.emit('acceptPlanData', {
+            ...data,
+            workspaceId
+          })
         }
       })
   },

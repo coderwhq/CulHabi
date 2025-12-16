@@ -48,7 +48,7 @@ const generateNextTask = (
     description: baseTask.description,
     points: baseTask.points,
     repeatRule: baseTask.repeatRule,
-    dueDate: nextDue.toISOString(),
+    dueDate: nextDue,
     status: TASK_STATUS_ENUM.IN_PROGRESS,
     completedAt: null,
     sortOrder: baseTask.sortOrder,

@@ -2,7 +2,8 @@
   "navigationStyle": "custom",
   "usingComponents": {
     "nav": "/components/nav/index",
-    "towxml":"/towxml/towxml"
+    "towxml":"/towxml/towxml",
+    "t-fab": "tdesign-miniprogram/fab/fab"
   },
   "navigationBarTitleText": "对话"
 }

@@ -284,6 +284,27 @@ Page({
       this.fetchWorkspace(child.id);
     }
   },
+
+  handleNewChat() {
+    if (this.requestTask) {
+       this.requestTask.abort();
+       this.requestTask = null;
+    }
+    
+    this.setData({
+      messages: [],
+      chatId: '',
+      inputValue: '',
+      isInputEmpty: true,
+      isLoading: false,
+      isStreaming: false
+    });
+    
+    wx.showToast({
+      title: '已开启新对话',
+      icon: 'none'
+    });
+  },
   
   onUnload() {
       this.unbindEvents();

@@ -158,7 +158,7 @@ export async function processAgentTask(job: Job<AgentJobData>) {
       //   console.log(`⚠️ Query interrupted for session ${id}, breaking out of message loop`);
       //   break;
       // }
-      console.log(message);
+      // console.log(message);
       // 更新任务进度
       await job.updateProgress(50);
 

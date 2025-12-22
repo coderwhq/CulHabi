@@ -83,14 +83,14 @@
                 wx:for="{{tasks}}"
                 wx:key="id"
                 class="task-card {{item.status === 'DONE' ? 'done' : ''}}"
+                bindtap="onTaskCheckTap"
+                data-task-id="{{item.id}}"
+                data-task-status="{{item.status}}"
               >
                 <view class="task-content">
                   <view class="task-main">
                     <view
                       class="checkbox {{item.status === 'DONE' ? 'checked' : ''}}"
-                      bindtap="onTaskCheckTap"
-                      data-task-id="{{item.id}}"
-                      data-task-status="{{item.status}}"
                     >
                       <t-icon wx:if="{{item.status === 'DONE'}}" name="check" size="12" />
                     </view>

@@ -179,6 +179,14 @@ childRoutes.openapi(
           },
         },
       },
+      400: {
+        description: 'Update failed',
+        content: {
+          'application/json': {
+            schema: ResponseSchema(z.object({})),
+          },
+        },
+      },
       404: {
         description: 'Child not found',
         content: {
@@ -194,13 +202,18 @@ childRoutes.openapi(
     const { id } = c.req.valid('param')
     const data = c.req.valid('json')
 
-    const child = await childService.update(id, payload.sub, data)
+    try {
+      const child = await childService.update(id, payload.sub, data)
 
-    if (!child) {
-      return c.json(errorResponse('未找到孩子或拒绝访问'), 404)
+      if (!child) {
+        return c.json(errorResponse('未找到孩子或拒绝访问'), 404)
+      }
+
+      return c.json(successResponse(child, '孩子更新成功'))
+    } catch (error) {
+      const message = error instanceof Error ? error.message : '更新孩子失败'
+      return c.json(errorResponse(message), 400)
     }
-
-    return c.json(successResponse(child, '孩子更新成功'))
   }
 )
 

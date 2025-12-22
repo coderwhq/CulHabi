@@ -144,6 +144,7 @@ Page({
     
     this.buffer = ''
     this.textDecoder = undefined
+    this.pendingBytes = []
     this.setData({ isStreaming: true });
 
     const requestTask = wx.request({
@@ -177,8 +178,13 @@ Page({
       if (this.textDecoder) {
         chunk = this.textDecoder.decode(new Uint8Array(arrayBuffer), { stream: true })
       } else {
-        const bytes = Array.from(new Uint8Array(arrayBuffer))
-        chunk = bytes.map((b) => String.fromCharCode(b)).join('')
+        // Fallback for environments without TextDecoder
+        if (!this.pendingBytes) this.pendingBytes = []
+        const newBytes = Array.from(new Uint8Array(arrayBuffer))
+        const allBytes = this.pendingBytes.concat(newBytes)
+        const { text, remaining } = this.manualDecodeUTF8(allBytes)
+        chunk = text
+        this.pendingBytes = remaining
       }
 
       this.processSSEChunk(chunk)
@@ -208,7 +214,7 @@ Page({
         this.setData({ isLoading: false, isStreaming: false })
         return
       }
-
+      // console.log(jsonStr)
       try {
         const data = JSON.parse(jsonStr)
         this.handleAgentUpdate(data)
@@ -236,7 +242,7 @@ Page({
 
     if (data.messages) {
       const formattedMessages = this.normalizeMessages(data.messages)
-
+      // console.log('Updated messages from SSE:', formattedMessages)
       this.setData({
         messages: formattedMessages
       }, () => {
@@ -647,5 +653,36 @@ Page({
         setTimeout(triggerScroll, 0)
       }
     })
+  },
+
+  manualDecodeUTF8(bytes) {
+    let out = ''
+    let i = 0
+    while (i < bytes.length) {
+      const c = bytes[i]
+      if (c < 128) {
+        out += String.fromCharCode(c)
+        i++
+      } else if (c >= 192 && c < 224) {
+        if (i + 1 >= bytes.length) break
+        out += String.fromCharCode(((c & 31) << 6) | (bytes[i + 1] & 63))
+        i += 2
+      } else if (c >= 224 && c < 240) {
+        if (i + 2 >= bytes.length) break
+        out += String.fromCharCode(((c & 15) << 12) | ((bytes[i + 1] & 63) << 6) | (bytes[i + 2] & 63))
+        i += 3
+      } else if (c >= 240 && c < 248) {
+        if (i + 3 >= bytes.length) break
+        const u = ((c & 7) << 18) | ((bytes[i + 1] & 63) << 12) | ((bytes[i + 2] & 63) << 6) | (bytes[i + 3] & 63)
+        i += 4
+        const u2 = u - 0x10000
+        out += String.fromCharCode(0xd800 + (u2 >> 10))
+        out += String.fromCharCode(0xdc00 + (u2 & 1023))
+      } else {
+        // Invalid or unexpected byte, skip it to prevent infinite loop
+        i++
+      }
+    }
+    return { text: out, remaining: bytes.slice(i) }
   }
 })

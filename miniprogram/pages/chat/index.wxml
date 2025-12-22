@@ -94,7 +94,7 @@
   <t-fab
     icon="add"
     bind:click="handleNewChat"
-    style="right: 32rpx; bottom: 360rpx; --td-button-primary-bg-color: #F2E86D; --td-button-primary-border-color: #F2E86D; --td-button-primary-color: #1F2937;"
+    style="right: 32rpx; bottom: 400rpx; --td-button-primary-bg-color: #F2E86D; --td-button-primary-border-color: #F2E86D; --td-button-primary-color: #1F2937;"
     aria-label="新建对话"
   />
 </view>

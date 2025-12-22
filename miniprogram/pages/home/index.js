@@ -46,13 +46,13 @@ Page({
 
   onLoad() {
     this.bindEvents()
-    this.syncChild()
   },
-
   onShow() {
     if (typeof this.getTabBar === 'function' && this.getTabBar()) {
       this.getTabBar().setData({ value: 'home' })
     }
+    this.syncChild()
+    this.setChild(app.globalData.currentChild || null, true)
   },
 
   onUnload() {

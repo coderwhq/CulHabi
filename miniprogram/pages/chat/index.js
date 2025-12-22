@@ -635,12 +635,17 @@ Page({
   },
 
   scrollToBottom() {
-    setTimeout(() => {
-      const newId = `bottom-${Date.now()}`
-      this.setData({
-        bottomAnchorId: newId,
-        scrollIntoView: newId
-      })
-    }, 100)
+    this.scrollSeq = (this.scrollSeq || 0) + 1
+    const newId = `bottom-${Date.now()}-${this.scrollSeq}`
+    this.setData({ bottomAnchorId: newId }, () => {
+      const triggerScroll = () => {
+        this.setData({ scrollIntoView: newId })
+      }
+      if (typeof wx.nextTick === 'function') {
+        wx.nextTick(triggerScroll)
+      } else {
+        setTimeout(triggerScroll, 0)
+      }
+    })
   }
 })

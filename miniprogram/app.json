@@ -38,6 +38,11 @@
       }
     ]
   },
+  "permission": {
+    "scope.record": {
+      "desc": "Used for voice input transcription"
+    }
+  },
   "resolveAlias": {
     "~/*": "/*"
   },

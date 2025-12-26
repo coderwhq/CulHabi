@@ -76,19 +76,40 @@
 
   <view class="input-area {{isIphoneX ? 'safe-area' : ''}}">
     <view class="input-wrapper">
-      <input
-        class="chat-input"
-        value="{{inputValue}}"
-        bindinput="onInput"
-        bindconfirm="sendMessage"
-        confirm-type="send"
-        disabled="{{isLoading || isStreaming}}"
-        placeholder="输入你想养成的习惯..."
-        cursor-spacing="20"
-      />
-      <view class="send-btn {{isInputEmpty || isLoading || isStreaming ? 'disabled' : ''}}" bindtap="sendMessage">
-        <view class="icon-send"></view>
+      <view class="mode-switch-btn" bindtap="toggleVoiceMode" aria-label="{{voiceMode ? '切换键盘' : '切换语音'}}">
+        <t-icon name="{{voiceMode ? 'keyboard' : 'microphone'}}" size="24px" color="#6B7280" />
       </view>
+
+      <block wx:if="{{!voiceMode}}">
+        <textarea
+          class="chat-input"
+          value="{{inputValue}}"
+          bindinput="onInput"
+          bindconfirm="sendMessage"
+          disabled="{{isLoading || isStreaming || isRecording || isRecognizing}}"
+          placeholder="输入你想养成的习惯..."
+          cursor-spacing="20"
+          auto-height
+          fixed
+          show-confirm-bar="{{false}}"
+          disable-default-padding
+          maxlength="-1"
+        />
+        <view class="send-btn {{isInputEmpty || isLoading || isStreaming || isRecording || isRecognizing ? 'disabled' : ''}}" bindtap="sendMessage">
+          <view class="icon-send"></view>
+        </view>
+      </block>
+      <block wx:else>
+        <view
+          class="voice-hold-btn {{isRecording ? 'recording' : ''}} {{isRecognizing ? 'recognizing' : ''}} {{isLoading || isStreaming || isRecognizing ? 'disabled' : ''}}"
+          bindlongpress="startRecording"
+          bindtouchend="stopRecording"
+          bindtouchcancel="stopRecording"
+          aria-label="按住说话"
+        >
+          <text>{{isRecognizing ? '正在识别...' : (isRecording ? '松开 结束' : '按住 说话')}}</text>
+        </view>
+      </block>
     </view>
   </view>
   <t-fab

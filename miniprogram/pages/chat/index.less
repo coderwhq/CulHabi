@@ -343,13 +343,73 @@
     align-items: center;
     background-color: #F3F4F6;
     border-radius: 40rpx;
-    padding: 12rpx 12rpx 12rpx 32rpx;
+    padding: 12rpx;
+    gap: 12rpx;
+
+    .mode-switch-btn {
+        width: 72rpx;
+        height: 72rpx;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        background-color: #FFFFFF;
+        border: 1rpx solid #E5E7EB;
+        flex-shrink: 0;
+        
+        &:active {
+           background-color: #F9FAFB;
+        }
+    }
     
     .chat-input {
       flex: 1;
       height: 72rpx;
+      max-height: 200rpx; /* Limit maximum height */
+      height: auto;
       font-size: 30rpx;
       color: #1F2937;
+      padding: 0rpx 12rpx;
+      line-height: 1.4;
+      overflow-y: scroll; /* Enable scrolling */
+    }
+
+    .voice-hold-btn {
+        flex: 1;
+        height: 72rpx;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background-color: #FFFFFF;
+        border-radius: 36rpx;
+        border: 1rpx solid #E5E7EB;
+        font-size: 28rpx;
+        color: #1F2937;
+        font-weight: 500;
+        transition: all 0.2s;
+        
+        &.recording {
+            background-color: #FEE2E2;
+            border-color: #FCA5A5;
+            color: #DC2626;
+        }
+        
+        &.recognizing {
+            background-color: #E0F2FE;
+            border-color: #7DD3FC;
+            color: #0284C7;
+        }
+        
+        &.disabled {
+            opacity: 0.6;
+            background-color: #F3F4F6;
+            color: #9CA3AF;
+        }
+
+        &:active {
+            background-color: #F9FAFB;
+            transform: scale(0.98);
+        }
     }
     
     .send-btn {
@@ -363,6 +423,8 @@
       margin-left: 16rpx;
       transition: all 0.3s;
       
+      margin-left: 0; // Reset margin as we use gap in flex container
+
       &.disabled {
         background-color: #E5E7EB;
         .icon-send {

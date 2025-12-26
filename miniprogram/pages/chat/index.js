@@ -2,6 +2,7 @@ import request from '~/api/request';
 import config from '~/config';
 
 const app = getApp();
+const { asrUrl } = config;
 
 Page({
   data: {
@@ -15,12 +16,16 @@ Page({
     scrollIntoView: '',
     bottomAnchorId: 'bottom-anchor',
     isIphoneX: false,
-    expandedBlocks: {}
+    expandedBlocks: {},
+    isRecording: false,
+    isRecognizing: false,
+    voiceMode: false
   },
 
   onLoad() {
     this.checkIphoneX();
     this.bindEvents();
+    this.initRecorder();
     this.initWorkspace();
   },
 
@@ -37,6 +42,12 @@ Page({
     if (sysInfo.model.includes('iPhone X') || sysInfo.model.includes('iPhone 1') || sysInfo.model.includes('iPhone 1')) {
       this.setData({ isIphoneX: true });
     }
+  },
+
+  toggleVoiceMode() {
+    this.setData({
+      voiceMode: !this.data.voiceMode
+    })
   },
 
   async initWorkspace() {
@@ -77,11 +88,161 @@ Page({
     });
   },
 
+  initRecorder() {
+    if (this.recorderManager) return
+
+    const recorderManager = wx.getRecorderManager()
+    recorderManager.onStop((res) => {
+      if (this.ignoreRecordStop) {
+        this.ignoreRecordStop = false
+        return
+      }
+      this.handleRecordStop(res)
+    })
+    recorderManager.onError((err) => {
+      console.error('Recorder error', err)
+      this.setData({ isRecording: false })
+      wx.showToast({
+        title: '录音失败，请重试',
+        icon: 'none'
+      })
+    })
+
+    this.recorderManager = recorderManager
+  },
+
+  ensureRecordPermission() {
+    return new Promise((resolve, reject) => {
+      wx.getSetting({
+        success: (res) => {
+          if (res.authSetting && res.authSetting['scope.record']) {
+            resolve(true)
+            return
+          }
+          wx.authorize({
+            scope: 'scope.record',
+            success: () => resolve(true),
+            fail: () => {
+              wx.showModal({
+                title: '需要录音权限',
+                content: '请在设置中允许录音权限，用于语音输入',
+                confirmText: '去设置',
+                success: (modalRes) => {
+                  if (modalRes.confirm) {
+                    wx.openSetting()
+                  }
+                }
+              })
+              reject(new Error('record permission denied'))
+            }
+          })
+        },
+        fail: (err) => reject(err)
+      })
+    })
+  },
+
+  async startRecording() {
+    const { isRecording, isRecognizing, isLoading, isStreaming } = this.data
+    if (isRecording || isRecognizing || isLoading || isStreaming) return
+
+    this.initRecorder()
+
+    try {
+      await this.ensureRecordPermission()
+    } catch (err) {
+      return
+    }
+
+    this.setData({ isRecording: true })
+    this.recorderManager.start({
+      duration: 60000,
+      format: 'mp3'
+    })
+  },
+
+  stopRecording() {
+    if (!this.data.isRecording || !this.recorderManager) return
+    this.setData({ isRecording: false })
+    this.recorderManager.stop()
+  },
+
+  handleRecordStop(res = {}) {
+    if (this.data.isRecording) {
+      this.setData({ isRecording: false })
+    }
+
+    const tempFilePath = res.tempFilePath
+    if (!tempFilePath) {
+      wx.showToast({
+        title: '录音失败，请重试',
+        icon: 'error'
+      })
+      return
+    }
+
+    if (res.duration && res.duration < 500) {
+      wx.showToast({
+        title: '录音时间太短',
+        icon: 'none'
+      })
+      return
+    }
+
+    this.recognizeAudio(tempFilePath)
+  },
+
+  recognizeAudio(filePath) {
+    this.setData({ isRecognizing: true })
+    wx.showLoading({ title: '识别中，请稍后...', mask: true })
+    wx.uploadFile({
+      url: `${asrUrl}/offline/recognize`,
+      filePath,
+      name: 'file',
+      success: (res) => {
+        res.data = JSON.parse(res.data || '{}')
+        if (res.statusCode !== 200 || !res.data || res.data.success !== true) {
+          wx.showToast({
+            title: '识别失败，请稍后再试',
+            icon: 'error'
+          })
+          return
+        }
+
+        const recognizedText = res.data.results[0]?.text || ''
+        if (!recognizedText) {
+          wx.showToast({
+            title: '未识别到内容',
+            icon: 'error'
+          })
+          return
+        }
+
+        this.setData({
+          inputValue: recognizedText,
+          isInputEmpty: !recognizedText.trim(),
+          voiceMode: false // Switch back to keyboard mode to show text
+        })
+      },
+      fail: (err) => {
+        console.error('ASR request failed', err)
+        wx.showToast({
+          title: '识别失败，请检查网络',
+          icon: 'error'
+        })
+      },
+      complete: () => {
+        wx.hideLoading()
+        this.setData({ isRecognizing: false })
+      }
+    })
+  },
+
   async sendMessage() {
-    const { inputValue, workspaceId, chatId, isLoading } = this.data;
+    const { inputValue, workspaceId, chatId, isLoading, isRecording, isRecognizing } = this.data;
     const queryText = (inputValue || '').trim()
     
-    if (!queryText || isLoading || this.data.isStreaming) return;
+    if (!queryText || isLoading || this.data.isStreaming || isRecording || isRecognizing) return;
     if (!workspaceId) {
       wx.showToast({ title: '未找到工作区信息', icon: 'none' });
       return;
@@ -275,6 +436,11 @@ Page({
        this.requestTask.abort();
        this.requestTask = null;
     }
+
+    if (this.recorderManager && this.data.isRecording) {
+      this.ignoreRecordStop = true
+      this.recorderManager.stop()
+    }
     
     this.setData({
       messages: [],
@@ -283,7 +449,9 @@ Page({
       inputValue: '',
       isInputEmpty: true,
       isLoading: false,
-      isStreaming: false
+      isStreaming: false,
+      isRecording: false,
+      isRecognizing: false
     });
     
     if (child) {
@@ -296,6 +464,11 @@ Page({
        this.requestTask.abort();
        this.requestTask = null;
     }
+
+    if (this.recorderManager && this.data.isRecording) {
+      this.ignoreRecordStop = true
+      this.recorderManager.stop()
+    }
     
     this.setData({
       messages: [],
@@ -303,7 +476,9 @@ Page({
       inputValue: '',
       isInputEmpty: true,
       isLoading: false,
-      isStreaming: false
+      isStreaming: false,
+      isRecording: false,
+      isRecognizing: false
     });
     
     wx.showToast({
@@ -316,6 +491,10 @@ Page({
       this.unbindEvents();
       if (this.requestTask) {
           this.requestTask.abort();
+      }
+      if (this.recorderManager && this.data.isRecording) {
+          this.ignoreRecordStop = true
+          this.recorderManager.stop()
       }
   },
 

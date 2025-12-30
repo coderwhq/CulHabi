@@ -1,5 +1,5 @@
 <view class="home-navbar">
-  <t-navbar title="{{ titleText }}">
+  <t-navbar>
     <view slot="left">
       <view wx:if="{{leftType === 'selector'}}" class="child-switcher" bindtap="toggleDropdown">
         <view class="child-switcher__avatar">
@@ -13,6 +13,12 @@
         <t-icon name="chevron-left" size="18" />
         <text class="back-btn__text">返回</text>
       </view>
+    </view>
+    <view slot="title">
+      <view class="nav-title-slot">
+        <slot name="title" />
+      </view>
+      <view class="nav-title-default">{{ titleText }}</view>
     </view>
   </t-navbar>
   <view wx:if="{{leftType === 'selector' && dropdownVisible}}" class="child-dropdown__mask" bindtap="closeDropdown"></view>

@@ -3,6 +3,7 @@ const app = getApp()
 Component({
   options: {
     styleIsolation: 'shared',
+    multipleSlots: true,
   },
   properties: {
     navType: {
@@ -56,7 +57,7 @@ Component({
     formatChild(child = {}) {
       const displayName = child.name || child.nickName || child.childName || '未命名'
       const avatar = child.avatar || child.avatarUrl || child.photo || child.cover || ''
-      const initial = displayName ? displayName.slice(0, 1) : '孩'
+      const initial = displayName ? displayName.slice(-1) : '孩'
       return {
         ...child,
         _displayName: displayName,

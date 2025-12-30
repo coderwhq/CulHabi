@@ -6,6 +6,9 @@
     &__left {
       margin-left: 12rpx;
     }
+    &__capsule::before {
+      border: none;
+    }
   }
 
   &__icon {
@@ -26,8 +29,6 @@
     padding: 10rpx 16rpx 10rpx 12rpx;
     border-radius: 999rpx;
     background: #fff;
-    border: 1px solid rgba(229, 231, 235, 0.9);
-    box-shadow: 0 8rpx 24rpx rgba(17, 24, 39, 0.08);
     color: var(--brand-dark);
     font-weight: 800;
     font-size: 28rpx;
@@ -171,5 +172,13 @@
   .back-btn:active {
     transform: translateY(2rpx) scale(0.98);
     box-shadow: 0 6rpx 16rpx rgba(0, 0, 0, 0.04);
+  }
+
+  .nav-title-slot:empty {
+    display: none;
+  }
+
+  .nav-title-slot:not(:empty) + .nav-title-default {
+    display: none;
   }
 }
